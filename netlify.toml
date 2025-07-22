@@ -1,0 +1,29 @@
+[build]
+  command = "npm run build"
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  PHP_VERSION = "8.2"
+  NODE_VERSION = "18"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.php"
+  status = 200
+  force = false
+  conditions = {Role = ["admin"]}
+
+[dev]
+  command = "php artisan serve --port=$PORT"
+  port = 8888
+  targetPort = 8000
+  framework = "laravel"
+
+# Production context
+[context.production]
+  command = "composer install --no-dev --optimize-autoloader && npm run build && php artisan config:clear && php artisan route:clear && php artisan view:clear"
+
+# Deploy Preview context
+[context.deploy-preview]
+  command = "composer install && npm run build && php artisan config:clear"

@@ -1,0 +1,183 @@
+{
+  "menu": [
+    {
+      "url": "/dashboard",
+      "name": "Tableau de bord",
+      "icon": "menu-icon tf-icons mdi mdi-view-dashboard-outline",
+      "slug": "dashboard"
+    },
+    {
+      "menuHeader": "Gestion Consulaire"
+    },
+
+    {
+      "name": "Citoyens",
+      "icon": "menu-icon tf-icons mdi mdi-account-group-outline",
+      "slug": "citizens",
+      "submenu": [
+        {
+          "url": "/citizens",
+          "name": "Liste des citoyens",
+          "slug": "citizens.index"
+        },
+        {
+          "url": "/citizens/create",
+          "name": "Nouveau citoyen",
+          "slug": "citizens.create"
+        },
+        {
+          "url": "/citizens/expired-passports",
+          "name": "Passeports expirés",
+          "slug": "citizens.expired-passports"
+        }
+      ]
+    },
+    {
+      "name": "Cartes Consulaires",
+      "icon": "menu-icon tf-icons mdi mdi-credit-card-outline",
+      "slug": "consular-cards",
+      "submenu": [
+        {
+          "url": "/consular-cards",
+          "name": "Toutes les cartes",
+          "slug": "consular-cards.index"
+        },
+        {
+          "url": "/consular-cards/create",
+          "name": "Nouvelle carte",
+          "slug": "consular-cards.create"
+        },
+        {
+          "url": "/consular-cards/status/pending",
+          "name": "En attente",
+          "slug": "consular-cards.pending",
+          "badge": ["warning", "0"]
+        },
+        {
+          "url": "/consular-cards/print/queue",
+          "name": "File d'impression",
+          "slug": "consular-cards.print-queue"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Rapports & Analytics"
+    },
+    {
+      "name": "Rapports",
+      "icon": "menu-icon tf-icons mdi mdi-chart-line",
+      "slug": "reports",
+      "submenu": [
+        {
+          "url": "/reports",
+          "name": "Tableau de bord",
+          "slug": "reports.index"
+        },
+        {
+          "url": "/reports/citizens",
+          "name": "Rapport citoyens",
+          "slug": "reports.citizens"
+        },
+        {
+          "url": "/reports/cards",
+          "name": "Rapport cartes",
+          "slug": "reports.cards"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Communication"
+    },
+    {
+      "url": "/notifications",
+      "name": "Notifications",
+      "icon": "menu-icon tf-icons mdi mdi-bell-outline",
+      "slug": "notifications.index",
+      "badge": ["primary", "0"]
+    },
+    {
+      "menuHeader": "Impression"
+    },
+    {
+      "name": "Impression",
+      "icon": "menu-icon tf-icons mdi mdi-printer-outline",
+      "slug": "printing",
+      "submenu": [
+        {
+          "url": "/printing/jobs",
+          "name": "Travaux d'impression",
+          "slug": "printing.jobs"
+        },
+        {
+          "url": "/printing/printers",
+          "name": "Imprimantes",
+          "slug": "printing.printers"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Administration"
+    },
+    {
+      "name": "Utilisateurs",
+      "icon": "menu-icon tf-icons mdi mdi-account-multiple-outline",
+      "slug": "users",
+      "submenu": [
+        {
+          "url": "/users",
+          "name": "Liste des utilisateurs",
+          "slug": "users.index"
+        },
+        {
+          "url": "/users/create",
+          "name": "Nouvel utilisateur",
+          "slug": "users.create"
+        }
+      ]
+    },
+    {
+      "url": "/activity-logs",
+      "name": "Journal d'activité",
+      "icon": "menu-icon tf-icons mdi mdi-history",
+      "slug": "activity-logs.index"
+    },
+    {
+      "url": "/settings",
+      "name": "Paramètres",
+      "icon": "menu-icon tf-icons mdi mdi-cog-outline",
+      "slug": "settings.index"
+    },
+    {
+      "menuHeader": "Mon Compte"
+    },
+    {
+      "name": "Profil",
+      "icon": "menu-icon tf-icons mdi mdi-account-outline",
+      "slug": "profile",
+      "submenu": [
+        {
+          "url": "/profile",
+          "name": "Mon profil",
+          "slug": "profile.edit"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Support"
+    },
+    {
+      "url": "https://github.com/senegal-consulat/senid",
+      "icon": "menu-icon tf-icons mdi mdi-lifebuoy",
+      "name": "Support",
+      "slug": "support",
+      "target": "_blank"
+    },
+    {
+      "url": "https://docs.senid.sn",
+      "icon": "menu-icon tf-icons mdi mdi-file-document-multiple-outline",
+      "name": "Documentation",
+      "slug": "documentation",
+      "target": "_blank"
+    }
+  ]
+}

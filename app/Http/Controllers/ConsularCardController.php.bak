@@ -1,0 +1,696 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ConsularCard;
+use App\Models\Citizen;
+use Illuminate\Http\Request;
+use App\Services\ConsulateConfigService;
+use App\Services\QRCodeService;
+use App\Services\WhatsAppService;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use App\Services\SignatureService;
+use App\Services\ConsulSignatureService;
+use App\Models\Consulate;
+use App\Http\Requests\UpdateConsularCardRequest;
+
+class ConsularCardController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = ConsularCard::query()
+            ->with(['citizen', 'consulate'])
+            ->latest();
+
+        // Filtrage par statut
+        if ($request->has('status') && $request->status !== '') {
+            $query->where('status', $request->status);
+        }
+
+        // Filtrage par consulat
+        if ($request->has('consulate') && $request->consulate !== '') {
+            $query->where('consulate_id', $request->consulate);
+        }
+
+        $cards = $query->paginate(10);
+        $consulates = Consulate::all();
+
+        return view('cards.index', compact('cards', 'consulates'));
+    }
+
+    /**
+     * Get cards data for DataTables AJAX
+     */
+    public function getCardsData(Request $request)
+    {
+        try {
+            // Debug information for authentication issues
+            if (!auth()->check()) {
+                \Log::warning('DataTables Ajax - User not authenticated', [
+                    'headers' => $request->headers->all(),
+                    'cookies' => $request->cookies->all(),
+                    'session_id' => $request->session()->getId(),
+                    'request_data' => $request->all()
+                ]);
+
+                return response()->json([
+                    'draw' => intval($request->draw ?? 1),
+                    'recordsTotal' => 0,
+                    'recordsFiltered' => 0,
+                    'data' => [],
+                    'error' => 'Session expirée. Veuillez actualiser la page et vous reconnecter.'
+                ], 401);
+            }
+
+            $query = ConsularCard::with(['citizen']);
+
+            // Apply search
+            if ($request->has('search') && !empty($request->search['value'])) {
+                $searchValue = $request->search['value'];
+                $query->where(function ($q) use ($searchValue) {
+                    $q->whereHas('citizen', function ($citizenQuery) use ($searchValue) {
+                        $citizenQuery->where('first_name', 'like', "%{$searchValue}%")
+                            ->orWhere('last_name', 'like', "%{$searchValue}%")
+                            ->orWhere('citizen_code', 'like', "%{$searchValue}%");
+                    })
+                        ->orWhere('card_number', 'like', "%{$searchValue}%")
+                        ->orWhere('status', 'like', "%{$searchValue}%")
+                        ->orWhere('card_type', 'like', "%{$searchValue}%");
+                });
+            }
+
+            // Apply status filter
+            if ($request->has('status_filter') && $request->status_filter !== 'all') {
+                $query->where('status', $request->status_filter);
+            }
+
+            // Get total count before pagination
+            $totalRecords = ConsularCard::count();
+            $filteredRecords = $query->count();
+
+            // Apply ordering
+            if ($request->has('order') && isset($request->order[0])) {
+                $columns = ['citizen', 'card_type', 'card_number', 'status', 'created_at', 'valid_until', 'actions'];
+                $orderColumn = $columns[$request->order[0]['column']] ?? 'created_at';
+                $orderDirection = $request->order[0]['dir'] ?? 'desc';
+
+                if ($orderColumn === 'citizen') {
+                    $query->join('citizens', 'consular_cards.citizen_id', '=', 'citizens.id')
+                        ->orderBy('citizens.last_name', $orderDirection)
+                        ->select('consular_cards.*');
+                } else {
+                    $query->orderBy($orderColumn, $orderDirection);
+                }
+            } else {
+                $query->orderBy('created_at', 'desc');
+            }
+
+            // Apply pagination
+            $start = intval($request->start ?? 0);
+            $length = intval($request->length ?? 10);
+            $cards = $query->skip($start)->take($length)->get();
+
+            // Format data for DataTables
+            $data = $cards->map(function ($card) {
+                // Safety check for citizen relationship
+                if (!$card->citizen) {
+                    return [
+                        'citizen' => [
+                            'name' => 'Citoyen supprimé',
+                            'code' => 'N/A',
+                            'initials' => 'XX'
+                        ],
+                        'card_type' => $card->card_type ?? 'Standard',
+                        'card_number' => $card->card_number ?? 'Non attribué',
+                        'status' => $card->status,
+                        'created_at' => $card->created_at->format('d/m/Y'),
+                        'created_at_human' => $card->created_at->diffForHumans(),
+                        'valid_until' => $card->expiry_date ? \Carbon\Carbon::parse($card->expiry_date)->format('d/m/Y') : null,
+                        'valid_until_status' => $card->expiry_date ?
+                            (\Carbon\Carbon::parse($card->expiry_date)->isPast() ? 'expired' : 'valid') : 'undefined',
+                        'id' => $card->id
+                    ];
+                }
+
+                return [
+                    'citizen' => [
+                        'name' => trim($card->citizen->first_name . ' ' . $card->citizen->last_name),
+                        'code' => $card->citizen->citizen_code,
+                        'initials' => strtoupper(substr($card->citizen->first_name ?? 'X', 0, 1) . substr($card->citizen->last_name ?? 'X', 0, 1))
+                    ],
+                    'card_type' => $card->card_type ?? 'Standard',
+                    'card_number' => $card->card_number ?? 'Non attribué',
+                    'status' => $card->status,
+                    'created_at' => $card->created_at->format('d/m/Y'),
+                    'created_at_human' => $card->created_at->diffForHumans(),
+                    'valid_until' => $card->expiry_date ? \Carbon\Carbon::parse($card->expiry_date)->format('d/m/Y') : null,
+                    'valid_until_status' => $card->expiry_date ?
+                        (\Carbon\Carbon::parse($card->expiry_date)->isPast() ? 'expired' : 'valid') : 'undefined',
+                    'id' => $card->id
+                ];
+            });
+
+            // Log successful request for debugging
+            \Log::info('DataTables Ajax - Successful request', [
+                'user_id' => auth()->id(),
+                'total_records' => $totalRecords,
+                'filtered_records' => $filteredRecords,
+                'returned_records' => $data->count()
+            ]);
+
+            return response()->json([
+                'draw' => intval($request->draw ?? 1),
+                'recordsTotal' => $totalRecords,
+                'recordsFiltered' => $filteredRecords,
+                'data' => $data
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('DataTables Ajax Error in getCardsData', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'request' => $request->all(),
+                'user_authenticated' => auth()->check(),
+                'user_id' => auth()->id()
+            ]);
+
+            return response()->json([
+                'draw' => intval($request->draw ?? 1),
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => [],
+                'error' => 'Erreur lors du chargement des données: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function create()
+    {
+        $citizens = Citizen::orderBy('last_name')->get();
+
+        return view('consular-cards.create', compact('citizens'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'citizen_id' => 'required|exists:citizens,id',
+            'card_type' => 'required|string',
+            'notes' => 'nullable|string',
+        ]);
+
+        // Check for existing active cards (additional server-side validation)
+        $citizen = \App\Models\Citizen::findOrFail($validated['citizen_id']);
+        $existingActiveCards = $citizen->consularCards()
+            ->whereIn('status', ['pending', 'approved', 'printed', 'delivered'])
+            ->count();
+
+        if ($existingActiveCards > 0) {
+            // Log the attempt for audit
+            Log::warning('Attempt to create duplicate card', [
+                'citizen_id' => $citizen->id,
+                'existing_cards' => $existingActiveCards,
+                'user_id' => auth()->id(),
+            ]);
+
+            // Allow creation but add a note about duplicates
+            $validated['notes'] = ($validated['notes'] ? $validated['notes'] . "\n\n" : '') .
+                "⚠️ ATTENTION: Ce citoyen possède déjà {$existingActiveCards} carte(s) consulaire(s) active(s). " .
+                "Création autorisée par l'utilisateur " . auth()->user()->name . " le " . now()->format('d/m/Y à H:i');
+        }
+
+        // Utiliser le numéro unique du citoyen comme numéro de carte
+        $validated['card_number'] = $citizen->registration_number;
+        $validated['status'] = 'pending'; // New cards start as pending
+
+        // Set issue_date to today and calculate expiry_date automatically
+        $validated['issue_date'] = now()->toDateString();
+
+        // Calculate expiry date using unified settings (no more card types)
+        $validated['expiry_date'] = \App\Services\CardValidityService::calculateExpiryDate()->toDateString();
+
+        // Generate signature
+        $validated['signature_path'] = SignatureService::generateCardSignature(new ConsularCard($validated));
+
+        // Add consulate_id (required by the table)
+        $validated['consulate_id'] = config('consulat.id', 1); // Get consulate ID from config
+
+        // Generate QR code and barcode paths (will be generated when approved)
+        $validated['qr_code_path'] = 'cards/qr/' . Str::random(40) . '.png';
+        $validated['barcode_path'] = 'cards/barcode/' . Str::random(40) . '.png';
+        $validated['mrz_data'] = $this->generateMRZ($validated);
+
+        $card = ConsularCard::create($validated);
+
+        // Synchroniser le numéro d'enregistrement du citoyen
+        $citizen->registration_number = $card->card_number;
+        $citizen->save();
+
+        Log::info('Consular card created', [
+            'card_id' => $card->id,
+            'citizen_id' => $citizen->id,
+            'user_id' => auth()->id(),
+        ]);
+
+        // Send WhatsApp notification
+        try {
+            $whatsapp = new WhatsAppService();
+            $whatsapp->notifyCardCreated($card->citizen, $card);
+        } catch (\Exception $e) {
+            Log::error('Failed to send WhatsApp notification', [
+                'error' => $e->getMessage(),
+                'card_id' => $card->id
+            ]);
+        }
+
+        return redirect()
+            ->route('consular-cards.show', $card)
+            ->with('success', 'Carte consulaire créée avec succès.');
+    }
+
+    public function show(ConsularCard $consularCard)
+    {
+        $consularCard->load(['citizen', 'validationHistory.user']);
+        return view('consular-cards.show', compact('consularCard'));
+    }
+
+    /**
+     * Get card details as JSON for AJAX requests
+     */
+    public function getDetails(ConsularCard $consularCard)
+    {
+        try {
+            $consularCard->load(['citizen']);
+
+            return response()->json([
+                'success' => true,
+                'card_number' => $consularCard->card_number ?? 'Non attribué',
+                'card_type' => $consularCard->card_type ?? 'Standard',
+                'status' => $consularCard->status,
+                'issue_date' => $consularCard->issue_date ? \Carbon\Carbon::parse($consularCard->issue_date)->format('d/m/Y') : null,
+                'expiry_date' => $consularCard->expiry_date ? \Carbon\Carbon::parse($consularCard->expiry_date)->format('d/m/Y') : null,
+                'valid_until' => $consularCard->expiry_date ? \Carbon\Carbon::parse($consularCard->expiry_date)->format('d/m/Y') : null,
+                'notes' => $consularCard->notes,
+                'citizen' => [
+                    'first_name' => $consularCard->citizen->first_name,
+                    'last_name' => $consularCard->citizen->last_name,
+                    'citizen_code' => $consularCard->citizen->citizen_code,
+                    'email' => $consularCard->citizen->email,
+                    'phone' => $consularCard->citizen->phone,
+                    'date_of_birth' => $consularCard->citizen->date_of_birth ? \Carbon\Carbon::parse($consularCard->citizen->date_of_birth)->format('d/m/Y') : null,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error getting card details', [
+                'card_id' => $consularCard->id,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors du chargement des détails'
+            ], 500);
+        }
+    }
+
+    private function generateMRZ($data)
+    {
+        // Generate Machine Readable Zone data
+        $mrz = sprintf(
+            'P<SEN%s%s%s%s%s',
+            str_pad($data['citizen_id'], 9, '0', STR_PAD_LEFT),
+            str_pad(str_replace(['/', '-'], '', $data['card_number'] ?? ''), 10, '0', STR_PAD_LEFT),
+            date('ymd', strtotime($data['issue_date'])), // Issue date
+            date('ymd', strtotime($data['expiry_date'])), // Expiry date
+            str_pad(rand(0, 999), 3, '0', STR_PAD_LEFT)
+        );
+        return $mrz;
+    }
+
+    /**
+     * Show pending cards
+     */
+    public function pending()
+    {
+        $cards = ConsularCard::with(['citizen'])
+            ->where('status', 'pending')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Statistics
+        $stats = [
+            'total' => ConsularCard::count(),
+            'pending' => ConsularCard::where('status', 'pending')->count(),
+            'approved' => ConsularCard::where('status', 'approved')->count(),
+            'delivered' => ConsularCard::where('status', 'delivered')->count(),
+            'today' => ConsularCard::whereDate('created_at', today())->count(),
+        ];
+
+        return view('consular-cards.pending', compact('cards', 'stats'));
+    }
+
+    /**
+     * Show print queue
+     */
+    public function printQueue()
+    {
+        $cards = ConsularCard::with(['citizen'])
+            ->whereIn('status', ['approved', 'printed'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Statistics
+        $stats = [
+            'total' => ConsularCard::count(),
+            'pending' => ConsularCard::where('status', 'pending')->count(),
+            'approved' => ConsularCard::where('status', 'approved')->count(),
+            'delivered' => ConsularCard::where('status', 'delivered')->count(),
+            'today' => ConsularCard::whereDate('created_at', today())->count(),
+        ];
+
+        return view('consular-cards.print-queue', compact('cards', 'stats'));
+    }
+
+    /**
+     * Approve a card
+     */
+    public function approve(ConsularCard $card)
+    {
+        try {
+            $card->approve(auth()->user());
+            return response()->json([
+                'success' => true,
+                'message' => 'Carte consulaire approuvée avec succès.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    /**
+     * Reject a card
+     */
+    public function reject(Request $request, ConsularCard $card)
+    {
+        $validated = $request->validate([
+            'reason' => 'required|string|max:500'
+        ]);
+
+        $card->update([
+            'status' => 'rejected',
+            'rejection_reason' => $validated['reason'],
+            'approved_by' => auth()->id(),
+            'approved_at' => now(),
+        ]);
+
+        Log::info('Consular card rejected', [
+            'card_id' => $card->id,
+            'reason' => $validated['reason'],
+            'user_id' => auth()->id(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Carte rejetée avec succès'
+        ]);
+    }
+    
+    /**
+     * Print a card
+     */
+    public function print(ConsularCard $card)
+    {
+        if (!in_array($card->status, ['approved', 'ready_to_print'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Seules les cartes approuvées peuvent être imprimées'
+            ], 400);
+        }
+
+        // Au lieu d'imprimer directement, rediriger vers l'interface d'impression recto-verso
+        return redirect()->route('printing.cards.print-form', ['card' => $card->id]);
+    }
+    
+    /**
+     * Mark card as delivered
+     */
+    public function deliver(ConsularCard $card)
+    {
+        if (!in_array($card->status, ['printed', 'approved'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Seules les cartes imprimées peuvent être marquées comme livrées'
+            ], 400);
+        }
+
+        $card->update([
+            'status' => 'delivered',
+            'delivered_by' => auth()->id(),
+            'delivered_at' => now(),
+        ]);
+
+        Log::info('Consular card delivered', [
+            'card_id' => $card->id,
+            'user_id' => auth()->id(),
+        ]);
+
+        // Send WhatsApp notification
+        try {
+            $whatsapp = new WhatsAppService();
+            $whatsapp->notifyCardDelivered($card->citizen, $card);
+        } catch (\Exception $e) {
+            Log::error('Failed to send WhatsApp notification', [
+                'error' => $e->getMessage(),
+                'card_id' => $card->id
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Carte marquée comme livrée'
+        ]);
+    }
+
+    /**
+     * Edit a card
+     */
+    public function edit(ConsularCard $consularCard)
+    {
+        $citizens = Citizen::orderBy('last_name')->get();
+        return view('consular-cards.edit', compact('consularCard', 'citizens'));
+    }
+
+    /**
+     * Update a card
+     */
+    public function update(UpdateConsularCardRequest $request, ConsularCard $consularCard)
+    {
+        $validated = $request->validated();
+
+        // Utiliser le numéro unique du citoyen comme numéro de carte
+        $citizen = $consularCard->citizen;
+        $validated['card_number'] = $citizen->registration_number;
+
+        // Recalculate expiry date if explicitly requested
+        if (isset($validated['recalculate_expiry']) && $validated['recalculate_expiry']) {
+            $issueDate = $consularCard->issue_date ? \Carbon\Carbon::parse($consularCard->issue_date) : now();
+            $validated['expiry_date'] = \App\Services\CardValidityService::calculateExpiryDate(null, $issueDate)->toDateString();
+        }
+
+        // Générer le numéro de carte unique à vie avec année de la première carte
+        $consulateCode = ConsulateConfigService::get('code', 'CGPAR');
+        $citizenIdPadded = str_pad($consularCard->citizen_id, 5, '0', STR_PAD_LEFT);
+        $firstCard = ConsularCard::where('citizen_id', $consularCard->citizen_id)->orderBy('created_at')->first();
+        $year = $firstCard ? date('Y', strtotime($firstCard->created_at)) : date('Y');
+        $validated['card_number'] = sprintf('%s/%s/%s', $consulateCode, $citizenIdPadded, $year);
+
+        // Update the card
+        $consularCard->update($validated);
+
+        // Synchroniser le numéro d'enregistrement du citoyen
+        $citizen->registration_number = $consularCard->card_number;
+        $citizen->save();
+
+        // Log the update
+        Log::info('Consular card updated', [
+            'card_id' => $consularCard->id,
+            'user_id' => auth()->id(),
+            'changes' => $validated
+        ]);
+
+        return redirect()
+            ->route('consular-cards.show', $consularCard)
+            ->with('success', 'Carte mise à jour avec succès');
+    }
+
+    /**
+     * Delete a card
+     */
+    public function destroy(ConsularCard $consularCard)
+    {
+        $consularCard->delete();
+
+        Log::info('Consular card deleted', [
+            'card_id' => $consularCard->id,
+            'user_id' => auth()->id(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Carte supprimée avec succès'
+        ]);
+    }
+
+    /**
+     * Print card view for physical printing
+     */
+    public function printCard(ConsularCard $consularCard)
+    {
+        $consularCard->load(['citizen']);
+
+        // Ensure QR code directories exist
+        QRCodeService::ensureDirectories();
+
+        // Générer le QR code si manquant ou fichier absent
+        if (!$consularCard->qr_code_path || !\Storage::disk('public')->exists($consularCard->qr_code_path)) {
+            try {
+                $qrCodePath = QRCodeService::generateForConsularCard($consularCard);
+                $consularCard->update(['qr_code_path' => $qrCodePath]);
+            } catch (\Exception $e) {
+                \Log::error('Failed to generate QR code for consular card', [
+                    'card_id' => $consularCard->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+        
+        // Rediriger vers la nouvelle interface d'impression recto-verso avec gestion duplex
+        return redirect()->route('printing.cards.print-form', ['card' => $consularCard->id]);
+    }
+
+    /**
+     * Create a card automatically for a citizen
+     */
+    public function createAutomatic(Citizen $citizen)
+    {
+        // Check if citizen already has an active card
+        $existingCard = $citizen->consularCards()
+            ->whereIn('status', ['pending', 'approved', 'printed', 'delivered'])
+            ->first();
+
+        if ($existingCard) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ce citoyen possède déjà une carte consulaire active.',
+                'existing_card' => $existingCard->card_number
+            ], 400);
+        }
+
+        // Validate required citizen information
+        $missingFields = [];
+        if (!$citizen->passport_number)
+            $missingFields[] = 'Numéro de passeport';
+        if (!$citizen->passport_expiry)
+            $missingFields[] = 'Date d\'expiration du passeport';
+        if (!$citizen->date_of_birth)
+            $missingFields[] = 'Date de naissance';
+        if (!$citizen->address)
+            $missingFields[] = 'Adresse';
+
+        if (!empty($missingFields)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Informations manquantes pour créer la carte: ' . implode(', ', $missingFields),
+                'missing_fields' => $missingFields
+            ], 400);
+        }
+
+        try {
+            // Utiliser le numéro unique du citoyen comme numéro de carte
+            $cardNumber = $citizen->registration_number;
+
+            // All cards now have the same type and validity duration
+            $cardType = 'standard'; // Keep for compatibility but all cards are the same
+
+            // Calculate expiry date using unified settings
+            $issueDate = now();
+            $expiryDate = \App\Services\CardValidityService::calculateExpiryDate();
+
+            // Create the card
+            $cardData = [
+                'citizen_id' => $citizen->id,
+                'card_number' => $cardNumber,
+                'card_type' => $cardType,
+                'issue_date' => $issueDate->toDateString(),
+                'expiry_date' => $expiryDate->toDateString(),
+                'status' => 'pending',
+                'qr_code_path' => 'cards/qr/' . Str::random(40) . '.png',
+                'barcode_path' => 'cards/barcode/' . Str::random(40) . '.png',
+                'mrz_data' => $this->generateMRZ([
+                    'citizen_id' => $citizen->id,
+                    'card_number' => $cardNumber,
+                    'issue_date' => $issueDate->toDateString(),
+                    'expiry_date' => $expiryDate->toDateString(),
+                ]),
+                'notes' => 'Carte créée automatiquement depuis le profil du citoyen'
+            ];
+
+            $card = ConsularCard::create($cardData);
+
+            // Synchroniser le numéro d'enregistrement du citoyen
+            $citizen->registration_number = $card->card_number;
+            $citizen->save();
+
+            Log::info('Consular card created automatically', [
+                'card_id' => $card->id,
+                'citizen_id' => $citizen->id,
+                'user_id' => auth()->id(),
+                'card_type' => $cardType,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Carte consulaire créée avec succès!',
+                'card' => [
+                    'id' => $card->id,
+                    'card_number' => $card->card_number,
+                    'card_type' => $card->card_type,
+                    'status' => $card->status,
+                    'issue_date' => $card->issue_date->format('d/m/Y'),
+                    'expiry_date' => $card->expiry_date->format('d/m/Y'),
+                    'validity_years' => \App\Services\CardValidityService::getValidityYears(),
+                ],
+                'redirect_url' => route('consular-cards.show', $card)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to create automatic consular card', [
+                'citizen_id' => $citizen->id,
+                'error' => $e->getMessage(),
+                'user_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la création de la carte: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * View card by card number (for QR code URL)
+     */
+    public function viewByCardNumber($card_number)
+    {
+        $consularCard = ConsularCard::where('card_number', $card_number)
+            ->with(['citizen', 'approvedBy', 'printedBy', 'deliveredBy'])
+            ->firstOrFail();
+
+        return view('consular-cards.show', compact('consularCard'));
+    }
+}

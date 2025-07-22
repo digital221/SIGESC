@@ -1,0 +1,24 @@
+# UltraMsg WhatsApp Configuration
+ULTRAMSG_INSTANCE_ID=instance12345
+ULTRAMSG_TOKEN=your_ultramsg_token_here
+ULTRAMSG_BASE_URL=https://api.ultramsg.com
+ULTRAMSG_NOTIFICATIONS_ENABLED=true
+ULTRAMSG_DEFAULT_COUNTRY_CODE=+221
+
+# Note:
+# - Remplacez instance12345 par votre Instance ID UltraMsg
+# - Remplacez your_ultramsg_token_here par votre Token UltraMsg
+# - Le code pays par défaut est +221 pour le Sénégal
+# - Mettez ULTRAMSG_NOTIFICATIONS_ENABLED=false pour désactiver les notifications
+
+# Exemples de codes pays:
+# +1    - États-Unis / Canada
+# +221  - Sénégal
+# +33   - France
+# +44   - Royaume-Uni
+# +49   - Allemagne
+# +34   - Espagne
+# +39   - Italie
+# +212  - Maroc
+# +225  - Côte d'Ivoire
+# +237  - Cameroun
