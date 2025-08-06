@@ -16,19 +16,28 @@
       "slug": "citizens",
       "submenu": [
         {
+          "url": "/citizens/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "citizens.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
           "url": "/citizens",
           "name": "Liste des citoyens",
-          "slug": "citizens.index"
+          "slug": "citizens.index",
+          "icon": "mdi mdi-format-list-bulleted"
         },
         {
           "url": "/citizens/create",
           "name": "Nouveau citoyen",
-          "slug": "citizens.create"
+          "slug": "citizens.create",
+          "icon": "mdi mdi-account-plus-outline"
         },
         {
           "url": "/citizens/expired-passports",
           "name": "Passeports expirés",
-          "slug": "citizens.expired-passports"
+          "slug": "citizens.expired-passports",
+          "icon": "mdi mdi-alert-circle-outline"
         }
       ]
     },
@@ -38,25 +47,353 @@
       "slug": "consular-cards",
       "submenu": [
         {
+          "url": "/consular-cards/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "consular-cards.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
           "url": "/consular-cards",
           "name": "Toutes les cartes",
-          "slug": "consular-cards.index"
+          "slug": "consular-cards.index",
+          "icon": "mdi mdi-credit-card-multiple-outline"
         },
         {
           "url": "/consular-cards/create",
           "name": "Nouvelle carte",
-          "slug": "consular-cards.create"
+          "slug": "consular-cards.create",
+          "icon": "mdi mdi-credit-card-plus-outline"
         },
         {
           "url": "/consular-cards/status/pending",
           "name": "En attente",
           "slug": "consular-cards.pending",
-          "badge": ["warning", "0"]
+          "badge": ["warning", "0"],
+          "icon": "mdi mdi-clock-outline"
         },
         {
           "url": "/consular-cards/print/queue",
           "name": "File d'impression",
-          "slug": "consular-cards.print-queue"
+          "slug": "consular-cards.print-queue",
+          "icon": "mdi mdi-printer-outline"
+        }
+      ]
+    },
+    {
+      "name": "Visas",
+      "icon": "menu-icon tf-icons mdi mdi-passport",
+      "slug": "visas",
+      "submenu": [
+        {
+          "url": "/visas/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "visas.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/visas",
+          "name": "Liste des visas",
+          "slug": "visas.index",
+          "icon": "mdi mdi-passport"
+        },
+        {
+          "url": "/visas/create",
+          "name": "Nouvelle demande",
+          "slug": "visas.create",
+          "icon": "mdi mdi-plus-circle-outline"
+        }
+      ]
+    },
+    {
+      "name": "État Civil",
+      "icon": "menu-icon tf-icons mdi mdi-file-document-outline",
+      "slug": "civil-status",
+      "submenu": [
+        {
+          "url": "/civil-status/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "civil-status.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/civil-status",
+          "name": "Toutes les demandes",
+          "slug": "civil-status.index",
+          "icon": "mdi mdi-file-document-multiple-outline"
+        },
+        {
+          "url": "/civil-status/create",
+          "name": "Nouvelle demande",
+          "slug": "civil-status.create",
+          "icon": "mdi mdi-file-document-plus-outline"
+        },
+        {
+          "url": "/civil-status/births",
+          "name": "Naissances",
+          "slug": "civil-status.births",
+          "icon": "mdi mdi-baby-face-outline"
+        },
+        {
+          "url": "/civil-status/marriages",
+          "name": "Mariages",
+          "slug": "civil-status.marriages",
+          "icon": "mdi mdi-heart-outline"
+        },
+        {
+          "url": "/civil-status/deaths",
+          "name": "Décès",
+          "slug": "civil-status.deaths",
+          "icon": "mdi mdi-flower-outline"
+        }
+      ]
+    },
+    {
+      "name": "Légalisations",
+      "icon": "menu-icon tf-icons mdi mdi-certificate-outline",
+      "slug": "legalizations",
+      "submenu": [
+        {
+          "url": "/legalizations/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "legalizations.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/legalizations",
+          "name": "Toutes les demandes",
+          "slug": "legalizations.index",
+          "icon": "mdi mdi-certificate-outline"
+        },
+        {
+          "url": "/legalizations/create",
+          "name": "Nouvelle demande",
+          "slug": "legalizations.create",
+          "icon": "mdi mdi-file-certificate-outline"
+        }
+      ]
+    },
+    {
+      "name": "Certificats Consulaires",
+      "icon": "menu-icon tf-icons mdi mdi-medal-outline",
+      "slug": "consular-certificates",
+      "submenu": [
+        {
+          "url": "/consular-certificates/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "consular-certificates.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/consular-certificates",
+          "name": "Tous les certificats",
+          "slug": "consular-certificates.index",
+          "icon": "mdi mdi-medal-outline"
+        },
+        {
+          "url": "/consular-certificates/create",
+          "name": "Nouveau certificat",
+          "slug": "consular-certificates.create",
+          "icon": "mdi mdi-plus-circle-outline"
+        }
+      ]
+    },
+    {
+      "name": "Passeports & CNI",
+      "icon": "menu-icon tf-icons mdi mdi-book-open-outline",
+      "slug": "passports",
+      "submenu": [
+        {
+          "url": "/passports/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "passports.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/passports",
+          "name": "Toutes les demandes",
+          "slug": "passports.index",
+          "icon": "mdi mdi-book-open-outline"
+        },
+        {
+          "url": "/passports/create",
+          "name": "Nouvelle demande",
+          "slug": "passports.create",
+          "icon": "mdi mdi-plus-circle-outline"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Gestion des Élections"
+    },
+    {
+      "name": "Gestion Élections",
+      "icon": "menu-icon tf-icons mdi mdi-vote-outline",
+      "slug": "elections",
+      "submenu": [
+        {
+          "url": "/elections/dashboard",
+          "name": "Tableau de Bord",
+          "slug": "elections.dashboard.index",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/elections",
+          "name": "Scrutins",
+          "slug": "elections.index",
+          "icon": "mdi mdi-vote-outline"
+        },
+        {
+          "url": "/voters",
+          "name": "Électeurs",
+          "slug": "voters.index",
+          "icon": "mdi mdi-account-group-outline"
+        },
+        {
+          "url": "/voting-stations",
+          "name": "Bureaux de Vote",
+          "slug": "voting-stations.index",
+          "icon": "mdi mdi-map-marker-outline"
+        },
+        {
+          "url": "/elections/agents",
+          "name": "Agents Électoraux",
+          "slug": "elections.agents.index",
+          "icon": "mdi mdi-account-hard-hat-outline"
+        },
+        {
+          "url": "/elections/observers",
+          "name": "Observateurs",
+          "slug": "elections.observers.index",
+          "icon": "mdi mdi-eye-outline"
+        },
+        {
+          "url": "/candidates",
+          "name": "Candidats",
+          "slug": "candidates.index",
+          "icon": "mdi mdi-account-tie-outline"
+        },
+        {
+          "url": "/elections/results",
+          "name": "Résultats",
+          "slug": "elections.results.index",
+          "icon": "mdi mdi-chart-bar"
+        },
+        {
+          "url": "/elections/incidents",
+          "name": "Incidents",
+          "slug": "elections.incidents.index",
+          "icon": "mdi mdi-alert-circle-outline"
+        },
+        {
+          "url": "/elections/tv-mode",
+          "name": "Affichage Public",
+          "slug": "elections.tv-mode",
+          "icon": "mdi mdi-television"
+        },
+        {
+          "url": "/elections/exports",
+          "name": "Exports & Intégrations",
+          "slug": "elections.exports.index",
+          "icon": "mdi mdi-export"
+        },
+        {
+          "url": "/elections/activity-logs",
+          "name": "Journal des Activités",
+          "slug": "elections.activity-logs.index",
+          "icon": "mdi mdi-history"
+        }
+      ]
+    },
+    {
+      "menuHeader": "GED & Archives"
+    },
+    {
+      "name": "Documents",
+      "icon": "menu-icon tf-icons mdi mdi-folder-outline",
+      "slug": "ged",
+      "submenu": [
+        {
+          "url": "/documents/dashboard",
+          "name": "📊 Tableau de bord GED",
+          "slug": "documents.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/documents",
+          "name": "Gestion documentaire",
+          "slug": "documents.index",
+          "icon": "mdi mdi-folder-multiple-outline"
+        },
+        {
+          "url": "/birth-records/dashboard",
+          "name": "📊 Dashboard Actes",
+          "slug": "birth-records.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/birth-records",
+          "name": "Actes de Naissance",
+          "slug": "birth-records.index",
+          "icon": "mdi mdi-file-document-outline"
+        },
+        {
+          "url": "/birth-records/create",
+          "name": "Nouvel acte",
+          "slug": "birth-records.create",
+          "icon": "mdi mdi-file-document-plus-outline"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Services Sociaux & Rendez-vous"
+    },
+    {
+      "name": "Affaires Sociales",
+      "icon": "menu-icon tf-icons mdi mdi-heart-outline",
+      "slug": "social-affairs",
+      "submenu": [
+        {
+          "url": "/social-affairs/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "social-affairs.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/social-affairs",
+          "name": "Tous les dossiers",
+          "slug": "social-affairs.index",
+          "icon": "mdi mdi-heart-multiple-outline"
+        },
+        {
+          "url": "/social-affairs/create",
+          "name": "Nouveau dossier",
+          "slug": "social-affairs.create",
+          "icon": "mdi mdi-plus-circle-outline"
+        }
+      ]
+    },
+    {
+      "name": "Rendez-vous",
+      "icon": "menu-icon tf-icons mdi mdi-calendar-outline",
+      "slug": "appointments",
+      "submenu": [
+        {
+          "url": "/appointments/dashboard",
+          "name": "📊 Tableau de bord",
+          "slug": "appointments.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/appointments",
+          "name": "Tous les rendez-vous",
+          "slug": "appointments.index",
+          "icon": "mdi mdi-calendar-multiple"
+        },
+        {
+          "url": "/appointments/create",
+          "name": "Nouveau rendez-vous",
+          "slug": "appointments.create",
+          "icon": "mdi mdi-calendar-plus"
         }
       ]
     },
@@ -71,17 +408,20 @@
         {
           "url": "/reports",
           "name": "Tableau de bord",
-          "slug": "reports.index"
+          "slug": "reports.index",
+          "icon": "mdi mdi-view-dashboard-outline"
         },
         {
           "url": "/reports/citizens",
           "name": "Rapport citoyens",
-          "slug": "reports.citizens"
+          "slug": "reports.citizens",
+          "icon": "mdi mdi-account-group-outline"
         },
         {
           "url": "/reports/cards",
           "name": "Rapport cartes",
-          "slug": "reports.cards"
+          "slug": "reports.cards",
+          "icon": "mdi mdi-credit-card-outline"
         }
       ]
     },
@@ -106,12 +446,14 @@
         {
           "url": "/printing/jobs",
           "name": "Travaux d'impression",
-          "slug": "printing.jobs"
+          "slug": "printing.jobs",
+          "icon": "mdi mdi-printer-outline"
         },
         {
           "url": "/printing/printers",
           "name": "Imprimantes",
-          "slug": "printing.printers"
+          "slug": "printing.printers",
+          "icon": "mdi mdi-printer-settings"
         }
       ]
     },
@@ -126,12 +468,14 @@
         {
           "url": "/users",
           "name": "Liste des utilisateurs",
-          "slug": "users.index"
+          "slug": "users.index",
+          "icon": "mdi mdi-account-multiple-outline"
         },
         {
           "url": "/users/create",
           "name": "Nouvel utilisateur",
-          "slug": "users.create"
+          "slug": "users.create",
+          "icon": "mdi mdi-account-plus-outline"
         }
       ]
     },
@@ -142,10 +486,95 @@
       "slug": "activity-logs.index"
     },
     {
-      "url": "/settings",
       "name": "Paramètres",
       "icon": "menu-icon tf-icons mdi mdi-cog-outline",
-      "slug": "settings.index"
+      "slug": "settings",
+      "submenu": [
+        {
+          "url": "/settings",
+          "name": "Général",
+          "slug": "settings.index",
+          "icon": "mdi mdi-cog-outline"
+        },
+        {
+          "url": "/consulate",
+          "name": "Consulat",
+          "slug": "settings.consulate",
+          "icon": "mdi mdi-office-building-outline"
+        },
+        {
+          "url": "/email",
+          "name": "Email",
+          "slug": "settings.email",
+          "icon": "mdi mdi-email-outline"
+        },
+        {
+          "url": "/security",
+          "name": "Sécurité",
+          "slug": "settings.security",
+          "icon": "mdi mdi-shield-lock-outline"
+        },
+        {
+          "url": "/notifications",
+          "name": "Notifications",
+          "slug": "settings.notifications",
+          "icon": "mdi mdi-bell-outline"
+        },
+        {
+          "url": "/cards",
+          "name": "Cartes",
+          "slug": "settings.cards",
+          "icon": "mdi mdi-credit-card-outline"
+        },
+        {
+          "url": "/backup",
+          "name": "Sauvegarde",
+          "slug": "settings.backup",
+          "icon": "mdi mdi-database-arrow-down-outline"
+        },
+        {
+          "url": "/whatsapp",
+          "name": "WhatsApp",
+          "slug": "settings.whatsapp",
+          "icon": "mdi mdi-whatsapp"
+        },
+        {
+          "url": "/templates",
+          "name": "Templates de notification",
+          "slug": "settings.templates",
+          "icon": "mdi mdi-note-text-outline"
+        },
+        {
+          "url": "/modules",
+          "name": "Modules SIGESC",
+          "slug": "settings.modules",
+          "icon": "mdi mdi-puzzle-outline"
+        },
+        {
+          "url": "/workflows",
+          "name": "Workflows",
+          "slug": "settings.workflows",
+          "icon": "mdi mdi-source-branch"
+        },
+        {
+          "url": "/documents",
+          "name": "Documents",
+          "slug": "settings.documents",
+          "icon": "mdi mdi-file-document-outline"
+        },
+        {
+          "url": "/permissions",
+          "name": "Permissions",
+          "slug": "settings.permissions",
+          "icon": "mdi mdi-shield-account-outline"
+        },
+        {
+          "url": "/ai-config",
+          "name": "Intelligence Artificielle",
+          "slug": "settings.ai-config",
+          "icon": "mdi mdi-robot-outline"
+        }
+      ]
     },
     {
       "menuHeader": "Mon Compte"
@@ -158,7 +587,8 @@
         {
           "url": "/profile",
           "name": "Mon profil",
-          "slug": "profile.edit"
+          "slug": "profile.edit",
+          "icon": "mdi mdi-account-edit-outline"
         }
       ]
     },

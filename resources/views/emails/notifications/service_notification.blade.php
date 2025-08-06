@@ -9,5 +9,5 @@
     @endcomponent
 @endif
 
-Merci d'utiliser la plateforme SENID.
+Merci d'utiliser la plateforme SIGESC.
 @endcomponent

@@ -6,7 +6,7 @@
         ©
         <script>
           document.write(new Date().getFullYear())
-        </script>, SENID - Système de gestion des cartes d'identité consulaires
+        </script>, SIGESC - Système Intégré de Gestion des Services Consulaires
       </div>
       <div class="d-none d-lg-inline-block">
         <span class="text-muted me-3">Développé par</span>

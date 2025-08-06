@@ -18,7 +18,7 @@
       <div class="app-brand justify-content-center mt-5">
         <a href="{{url('/')}}" class="app-brand-link gap-2">
         <span class="app-brand-logo demo">
-          <img src="{{ asset('assets/img/logosn.png') }}" alt="Logo SENID" width="25" height="25">
+          <img src="{{ asset('assets/img/logosn.png') }}" alt="Logo SIGESC" width="25" height="25">
         </span>
         <span class="app-brand-text demo text-heading fw-semibold">{{ config('variables.templateName') }}</span>
         </a>

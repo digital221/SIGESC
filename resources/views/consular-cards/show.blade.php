@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Détails de la Carte')
+@section('title', 'SIGESC - Détails de la Carte')
 
 @section('content')
     <!-- Header -->

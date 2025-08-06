@@ -1,6 +1,6 @@
 @extends('layouts.authLayout')
 
-@section('title', 'SENID - Réinitialiser le mot de passe')
+@section('title', 'SIGESC - Réinitialiser le mot de passe')
 
 @section('content')
     <!-- Reset Password -->

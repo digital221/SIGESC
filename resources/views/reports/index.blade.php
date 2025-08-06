@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Rapports & Analytics')
+@section('title', 'SIGESC - Rapports & Analytics')
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/apex-charts/apex-charts.css')}}">
@@ -25,7 +25,7 @@
                 <div class="card-header">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="card-title mb-1">📊 Rapports & Analytics SENID</h4>
+                            <h4 class="card-title mb-1">📊 Rapports & Analytics SIGESC</h4>
                             <p class="text-muted mb-0">Analyse des performances et statistiques du système consulaire</p>
                         </div>
                         <div class="d-flex gap-2">

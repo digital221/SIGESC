@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Notifications')
+@section('title', 'SIGESC - Notifications')
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
@@ -22,7 +22,7 @@
                 <div class="card-header">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="card-title mb-1">🔔 Centre de Notifications SENID</h4>
+                            <h4 class="card-title mb-1">🔔 Centre de Notifications SIGESC</h4>
                             <p class="text-muted mb-0">Gérez toutes vos notifications et alertes système</p>
                         </div>
                         <div class="d-flex gap-2">

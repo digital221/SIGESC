@@ -90,6 +90,87 @@
   }
 }
 /*
+* Menu Vertical Materio - Optimisations finales
+******************************************************************************/
+
+/* Suppression complète des puces dans tous les sous-menus */
+.menu-vertical .menu-sub .menu-item::before,
+.menu-vertical .menu-sub .menu-link::before {
+  display: none !important;
+}
+
+/* Focus et hover parfaitement conformes au template Materio */
+.menu-vertical .menu-item .menu-link:hover,
+.menu-vertical .menu-item .menu-link:focus,
+.menu-vertical .menu-item .menu-link.active {
+  background-color: rgba(105, 108, 255, 0.08) !important;
+  border-radius: 6px !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+/* Taille et espacement des icônes conformes Materio */
+.menu-vertical .menu-item .menu-link .menu-icon {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 20px !important;
+  margin-right: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Animation d'ouverture/fermeture des sous-menus */
+.menu-vertical .menu-sub {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transform-origin: top !important;
+}
+
+.menu-vertical .menu-item.open > .menu-sub {
+  animation: menuSlideDown 0.3s ease-out !important;
+}
+
+@keyframes menuSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Espacement et padding conformes au template officiel */
+.menu-vertical .menu-item .menu-link {
+  padding: 8px 16px !important;
+  margin: 2px 8px !important;
+  border-radius: 6px !important;
+}
+
+.menu-vertical .menu-sub .menu-item .menu-link {
+  padding: 6px 16px 6px 44px !important;
+  margin: 1px 8px !important;
+}
+
+/* Couleurs et états conformes Materio */
+.menu-vertical .menu-item .menu-link.active {
+  background-color: rgba(105, 108, 255, 0.12) !important;
+  color: #696cff !important;
+  font-weight: 500 !important;
+}
+
+.menu-vertical .menu-item .menu-link.active .menu-icon {
+  color: #696cff !important;
+}
+
+/* Responsive et mobile */
+@media (max-width: 1199.98px) {
+  .menu-vertical .menu-item .menu-link {
+    padding: 10px 20px !important;
+  }
+}
+
+/*
 * Layout demo
 ******************************************************************************/
 

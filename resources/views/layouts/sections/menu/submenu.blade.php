@@ -1,3 +1,7 @@
+@php
+use Illuminate\Support\Facades\Route;
+@endphp
+
 <ul class="menu-sub">
   @if (isset($menu))
     @foreach ($menu as $submenu)
@@ -5,8 +9,8 @@
     {{-- active menu method --}}
     @php
       $activeClass = null;
-      $active = 'active open';
-      $currentRouteName = Route::currentRouteName();
+      $active = $configData["layout"] === 'vertical' ? 'active open':'active';
+      $currentRouteName =  Route::currentRouteName();
 
       if ($currentRouteName === $submenu->slug) {
           $activeClass = 'active';

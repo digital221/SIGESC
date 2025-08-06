@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Paramètres Système')
+@section('title', 'SIGESC - Paramètres Système')
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />
@@ -54,8 +54,8 @@
                                 </div>
                             </div>
                             <div>
-                                <h4 class="card-title mb-1">⚙️ Paramètres Système SENID</h4>
-                                <p class="text-muted mb-0">Configuration générale du système consulaire</p>
+                                <h4 class="card-title mb-1">⚙️ Paramètres Système SIGESC</h4>
+                                <p class="text-muted mb-0">Configuration générale du système consulaire intégré</p>
                             </div>
                         </div>
                         <div>
@@ -75,8 +75,8 @@
                 <div class="card-header">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="card-title mb-1">⚙️ Paramètres Système SENID</h4>
-                            <p class="text-muted mb-0">Configuration générale du système consulaire</p>
+                            <h4 class="card-title mb-1">⚙️ Paramètres Système SIGESC</h4>
+                            <p class="text-muted mb-0">Configuration générale du système consulaire intégré</p>
                         </div>
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-outline-warning" onclick="resetToDefaults()">
@@ -92,54 +92,7 @@
         </div>
     </div>
 
-    <ul class="nav nav-pills flex-column flex-md-row mb-4 gap-2 gap-lg-0">
-        <li class="nav-item">
-            <a class="nav-link active" href="javascript:void(0);" data-bs-toggle="tab" data-bs-target="#general-tab">
-                <i class="mdi mdi-cog-outline mdi-20px me-1"></i>Général
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('settings.consulate') }}">
-                <i class="mdi mdi-office-building mdi-20px me-1"></i>Consulat
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="javascript:void(0);" data-bs-toggle="tab" data-bs-target="#email-tab">
-                <i class="mdi mdi-email-outline mdi-20px me-1"></i>Email
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="javascript:void(0);" data-bs-toggle="tab" data-bs-target="#security-tab">
-                <i class="mdi mdi-shield-outline mdi-20px me-1"></i>Sécurité
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="javascript:void(0);" data-bs-toggle="tab" data-bs-target="#notifications-tab">
-                <i class="mdi mdi-bell-outline mdi-20px me-1"></i>Notifications
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="javascript:void(0);" data-bs-toggle="tab" data-bs-target="#cards-tab">
-                <i class="mdi mdi-credit-card-outline mdi-20px me-1"></i>Cartes
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="javascript:void(0);" data-bs-toggle="tab" data-bs-target="#backup-tab">
-                <i class="mdi mdi-backup-restore mdi-20px me-1"></i>Sauvegarde
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('settings.whatsapp') }}">
-                <i class="mdi mdi-whatsapp mdi-20px me-1"></i>WhatsApp
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="javascript:void(0);" data-bs-toggle="tab"
-                data-bs-target="#notification-templates-tab">
-                <i class="mdi mdi-email-edit-outline mdi-20px me-1"></i>Templates de notification
-            </a>
-        </li>
-    </ul>
+    <!-- Le menu de navigation a été retiré pour n'utiliser que la sidebar -->
 
     <div class="tab-content">
         <!-- Général -->
@@ -154,7 +107,7 @@
                                     <div class="col-md-6">
                                         <div class="form-floating form-floating-outline">
                                             <input type="text" id="app_name" name="app_name" class="form-control"
-                                                value="SENID" readonly disabled />
+                                                value="SIGESC" readonly disabled />
                                             <label for="app_name">Nom de l'application</label>
                                         </div>
                                         <div class="form-text">Le nom de l'application ne peut pas être modifié</div>
@@ -185,7 +138,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-floating form-floating-outline">
-                                            <select id="default_timezone" name="default_timezone" class="form-select">
+                                            <select id="default_timezone" name="default_timezone" class="select2 form-select" data-placeholder="Sélectionner un fuseau horaire">
                                                 <option value="Africa/Dakar" selected>Dakar (GMT+0)</option>
                                                 <option value="Europe/Paris">Paris (GMT+1)</option>
                                                 <option value="America/New_York">New York (GMT-5)</option>
@@ -205,7 +158,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-floating form-floating-outline">
-                                            <select id="currency" name="currency" class="form-select">
+                                            <select id="currency" name="currency" class="select2 form-select" data-placeholder="Sélectionner une devise">
                                                 <option value="XOF" selected>Franc CFA (XOF)</option>
                                                 <option value="EUR">Euro (EUR)</option>
                                                 <option value="USD">Dollar US (USD)</option>
@@ -230,13 +183,13 @@
                     <div class="card">
                         <h5 class="card-header">Logo de l'application</h5>
                         <div class="card-body text-center">
-                            <img src="{{asset('assets/img/logosn.png')}}" alt="Logo SENID" class="img-fluid mb-3"
+                            <img src="{{asset('assets/img/logosn.png')}}" alt="Logo SIGESC" class="img-fluid mb-3"
                                 style="max-height: 120px;">
                             <div class="alert alert-info">
                                 <i class="mdi mdi-information me-1"></i>
-                                Le logo de l'application SENID ne peut pas être modifié
+                                Le logo de l'application SIGESC ne peut pas être modifié
                             </div>
-                            <div class="form-text mt-2">Logo officiel du système SENID</div>
+                            <div class="form-text mt-2">Logo officiel du système SIGESC</div>
                         </div>
                     </div>
                 </div>
@@ -362,7 +315,7 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-floating form-floating-outline">
-                                                    <input type="text" id="office365_from_name" name="office365_from_name" class="form-control" value="SENID - Consulat du Sénégal" />
+                                                    <input type="text" id="office365_from_name" name="office365_from_name" class="form-control" value="SIGESC - Consulat du Sénégal" />
                                                     <label for="office365_from_name">Nom d'affichage</label>
                                                     <div class="form-text">Le nom qui s'affichera comme expéditeur des emails</div>
                                                 </div>

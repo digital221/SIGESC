@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Cartes Consulaires')
+@section('title', 'SIGESC - Cartes Consulaires')
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />

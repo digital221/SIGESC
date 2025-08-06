@@ -1,10 +1,10 @@
 @extends('layouts.authLayout')
 
-@section('title', 'SENID - Connexion')
+@section('title', 'SIGESC - Connexion')
 
 @section('content')
     <!-- Login -->
-    <h4 class="mb-2">Bienvenue sur SENID! 👋</h4>
+    <h4 class="mb-2">Bienvenue sur SIGESC! 👋</h4>
     <p class="mb-4">Connectez-vous à votre compte pour gérer les cartes consulaires</p>
 
     <!-- Session Status -->
@@ -61,7 +61,7 @@
 
         @if (Route::has('register'))
             <p class="text-center">
-                <span>Nouveau sur SENID?</span>
+                <span>Nouveau sur SIGESC?</span>
                 <a href="{{ route('register') }}">
                     <span>Créer un compte</span>
                 </a>

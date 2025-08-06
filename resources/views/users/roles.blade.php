@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Gestion des Rôles et Permissions')
+@section('title', 'SIGESC - Gestion des Rôles et Permissions')
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />

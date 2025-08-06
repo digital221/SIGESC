@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Gestion des Imprimantes')
+@section('title', 'SIGESC - Gestion des Imprimantes')
 
 @section('content')
     <div class="row">

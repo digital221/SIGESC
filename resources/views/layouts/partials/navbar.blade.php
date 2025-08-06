@@ -7,12 +7,20 @@
     </div>
 
     <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-        <!-- Search -->
+        <!-- Search (Materio + SIGESC Global Search) -->
         <div class="navbar-nav align-items-center">
             <div class="nav-item d-flex align-items-center">
-                <i class="ti ti-search fs-5 lh-0"></i>
-                <input type="text" class="form-control border-0 shadow-none" placeholder="Rechercher..."
-                    aria-label="Search...">
+                <button type="button"
+                        class="btn btn-icon btn-light rounded-circle me-2"
+                        style="box-shadow:none;"
+                        data-notification-toggle
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="bottom"
+                        title="Recherche avancée SIGESC (Ctrl+K)"
+                        onclick="window.openSearch && window.openSearch();">
+                    <i class="ti ti-search fs-5 lh-0"></i>
+                </button>
+                <input type="text" class="form-control border-0 shadow-none d-none" placeholder="Rechercher..." aria-label="Search..." readonly>
             </div>
         </div>
         <!-- /Search -->

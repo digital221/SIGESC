@@ -13,6 +13,62 @@ use App\Services\RegistrationNumberService;
 
 class CitizenController extends Controller
 {
+    /**
+     * Show the citizens dashboard
+     */
+    public function dashboard()
+    {
+        $this->authorize('view_citizens');
+        
+        // Statistics
+        $totalCitizens = Citizen::count();
+        $activeCitizens = Citizen::where('is_active', true)->count();
+        $inactiveCitizens = Citizen::where('is_active', false)->count();
+        $recentCitizens = Citizen::where('created_at', '>=', now()->subDays(30))->count();
+        
+        // Citizens with expired passports
+        $expiredPassports = Citizen::where('passport_expiry', '<', now())->count();
+        $expiringSoon = Citizen::whereBetween('passport_expiry', [now(), now()->addDays(90)])->count();
+        
+        // Recent citizens
+        $latestCitizens = Citizen::latest()->limit(5)->get();
+        
+        // Citizens by nationality
+        $citizensByCountry = Citizen::selectRaw('nationality, COUNT(*) as count')
+            ->whereNotNull('nationality')
+            ->where('nationality', '!=', '')
+            ->groupBy('nationality')
+            ->orderBy('count', 'desc')
+            ->limit(10)
+            ->get();
+        
+        // Citizens by month (last 12 months)
+        $citizensByMonth = Citizen::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count')
+            ->where('created_at', '>=', now()->subYear())
+            ->groupBy('year', 'month')
+            ->orderBy('year', 'desc')
+            ->orderBy('month', 'desc')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'month' => date('M Y', mktime(0, 0, 0, $item->month, 1, $item->year)),
+                    'count' => $item->count
+                ];
+            });
+        
+        return view('citizens.dashboard', compact(
+            'totalCitizens',
+            'activeCitizens', 
+            'inactiveCitizens',
+            'recentCitizens',
+            'expiredPassports',
+            'expiringSoon',
+            'latestCitizens',
+            'citizensByCountry',
+            'citizensByMonth'
+        ));
+    }
+
     public function index(Request $request)
     {
         $this->authorize('view_citizens');

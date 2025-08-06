@@ -1,10 +1,10 @@
 @extends('layouts.authLayout')
 
-@section('title', 'SENID - Inscription')
+@section('title', 'SIGESC - Inscription')
 
 @section('content')
     <!-- Register -->
-    <h4 class="mb-2">Créer un compte SENID 🚀</h4>
+    <h4 class="mb-2">Créer un compte SIGESC 🚀</h4>
     <p class="mb-4">Rejoignez le système de gestion des cartes consulaires</p>
 
     <form id="formAuthentication" class="mb-3" action="{{ route('register') }}" method="POST">

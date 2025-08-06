@@ -1,6 +1,6 @@
 @extends('layouts.authLayout')
 
-@section('title', 'SENID - Mot de passe oublié')
+@section('title', 'SIGESC - Mot de passe oublié')
 
 @section('content')
     <!-- Forgot Password -->

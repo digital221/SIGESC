@@ -51,6 +51,14 @@ class Citizen extends Model
     ];
 
     /**
+     * Scope a query to only include active citizens.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
      * Get consulate information from config
      */
     public function getConsulateAttribute()

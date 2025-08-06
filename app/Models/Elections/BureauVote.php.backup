@@ -1,0 +1,483 @@
+<?php
+
+namespace App\Models\Elections;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class BureauVote extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $table = 'voting_stations';
+
+    protected $fillable = [
+        'name',
+        'code',
+        'address',
+        'city',
+        'country',
+        'latitude',
+        'longitude',
+        'capacity',
+        'consular_post_id',
+        'equipment',
+        'instructions',
+        'status',
+        'is_accessible'
+    ];
+
+    protected $casts = [
+        'latitude' => 'decimal:8',
+        'longitude' => 'decimal:8',
+        'capacity' => 'integer',
+        'equipment' => 'array',
+        'is_accessible' => 'boolean'
+    ];
+
+    // Constantes pour les statuts
+    const STATUS_ACTIVE = 'active';
+    const STATUS_INACTIVE = 'inactive';
+    const STATUS_MAINTENANCE = 'maintenance';
+
+    // Relations
+    public function consulatePost()
+    {
+        return $this->belongsTo(ConsularPost::class, 'consular_post_id');
+    }
+
+    // Scopes
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    public function scopeByCountry($query, $country)
+    {
+        return $query->where('country', $country);
+    }
+
+    public function scopeByCity($query, $city)
+    {
+        return $query->where('city', $city);
+    }
+
+    public function scopeByStatus($query, $status)
+    {
+        return $query->where('status', $status);
+    }
+
+    public function scopeAccessible($query)
+    {
+        return $query->where('is_accessible', true);
+    }
+
+    // Accesseurs
+    public function getStatusDisplayAttribute()
+    {
+        return match($this->status) {
+            self::STATUS_ACTIVE => 'Actif',
+            self::STATUS_INACTIVE => 'Inactif',
+            self::STATUS_MAINTENANCE => 'Maintenance',
+            default => ucfirst($this->status)
+        };
+    }
+
+    public function getStatusColorAttribute()
+    {
+        return match($this->status) {
+            self::STATUS_ACTIVE => 'success',
+            self::STATUS_INACTIVE => 'secondary',
+            self::STATUS_MAINTENANCE => 'warning',
+            default => 'secondary'
+        };
+    }
+
+    public function getFullAddressAttribute()
+    {
+        return trim("{$this->address}, {$this->city}, {$this->country}");
+    }
+
+    public function getCoordinatesAttribute()
+    {
+        if (!$this->latitude || !$this->longitude) {
+            return null;
+        }
+        return [
+            'lat' => (float) $this->latitude,
+            'lng' => (float) $this->longitude
+        ];
+    }
+}
+    {
+        return [
+            'lat' => $this->latitude,
+            'lng' => $this->longitude
+        ];
+    }
+
+    // Méthodes métier
+    public function assignerElecteur(Electeur $electeur)
+    {
+        if ($this->capacite_restante <= 0) {
+            throw new \Exception('Ce bureau de vote a atteint sa capacité maximale.');
+        }
+
+        $electeur->update(['bureau_id' => $this->id]);
+        $this->increment('electeurs_inscrits');
+
+        // Notification UltraMsg à l'électeur
+        app('ultramsg')->sendMessage(
+            $electeur->telephone,
+            "📍 AFFECTATION BUREAU DE VOTE\n\n" .
+            "Vous êtes affecté(e) au bureau:\n" .
+            "📍 {$this->nom}\n" .
+            "🏢 {$this->adresse_complete}\n" .
+            "📞 Contact: " . ($this->responsable ? $this->responsable->phone : 'N/A') . "\n\n" .
+            "Scrutin: {$this->scrutin->title}\n" .
+            "Date: {$this->scrutin->election_date->format('d/m/Y')}"
+        );
+
+        // Log d'activité
+        activity()
+            ->performedOn($this)
+            ->withProperties([
+                'action' => 'electeur_assigned',
+                'electeur_id' => $electeur->id,
+                'electeur_nom' => $electeur->nom_complet
+            ])
+            ->log('Électeur affecté au bureau');
+
+        return $this;
+    }
+
+    public function assignerAgent(AgentElectoral $agent)
+    {
+        $agent->update(['bureau_id' => $this->id]);
+
+        // Mettre à jour la liste des agents assignés
+        $agentsAssignes = $this->agents_assignes ?: [];
+        $agentsAssignes[] = [
+            'agent_id' => $agent->id,
+            'nom' => $agent->nom_complet,
+            'role' => $agent->role,
+            'assigned_at' => now()
+        ];
+
+        $this->update(['agents_assignes' => $agentsAssignes]);
+
+        // Notification UltraMsg à l'agent
+        app('ultramsg')->sendMessage(
+            $agent->telephone,
+            "👨‍💼 AFFECTATION BUREAU\n\n" .
+            "Vous êtes affecté(e) au bureau:\n" .
+            "📍 {$this->nom}\n" .
+            "🏢 {$this->adresse_complete}\n" .
+            "👔 Rôle: {$agent->role}\n\n" .
+            "Scrutin: {$this->scrutin->title}\n" .
+            "Date: {$this->scrutin->election_date->format('d/m/Y')}"
+        );
+
+        return $this;
+    }
+
+    public function ouvrirBureau($user)
+    {
+        if ($this->status !== self::STATUS_PREPARATION) {
+            throw new \Exception('Ce bureau ne peut être ouvert que depuis le statut préparation.');
+        }
+
+        $this->update([
+            'status' => self::STATUS_OUVERT,
+            'metadata' => array_merge($this->metadata ?: [], [
+                'opened_by' => $user->id,
+                'opened_at' => now()
+            ])
+        ]);
+
+        // Notification aux agents du bureau
+        foreach ($this->agents as $agent) {
+            app('ultramsg')->sendMessage(
+                $agent->telephone,
+                "🟢 BUREAU OUVERT\n\n" .
+                "Le bureau '{$this->nom}' est maintenant ouvert.\n" .
+                "Heure d'ouverture: " . now()->format('H:i') . "\n\n" .
+                "Bon vote à tous!"
+            );
+        }
+
+        // Log d'activité
+        activity()
+            ->performedOn($this)
+            ->causedBy($user)
+            ->withProperties(['action' => 'bureau_opened'])
+            ->log('Bureau de vote ouvert');
+
+        return $this;
+    }
+
+    public function fermerBureau($user)
+    {
+        if ($this->status !== self::STATUS_OUVERT) {
+            throw new \Exception('Seuls les bureaux ouverts peuvent être fermés.');
+        }
+
+        $this->update([
+            'status' => self::STATUS_FERME,
+            'metadata' => array_merge($this->metadata ?: [], [
+                'closed_by' => $user->id,
+                'closed_at' => now()
+            ])
+        ]);
+
+        // Calculer le taux de participation
+        $this->calculerTauxParticipation();
+
+        // Notification aux agents
+        foreach ($this->agents as $agent) {
+            app('ultramsg')->sendMessage(
+                $agent->telephone,
+                "🔴 BUREAU FERMÉ\n\n" .
+                "Le bureau '{$this->nom}' est maintenant fermé.\n" .
+                "Heure de fermeture: " . now()->format('H:i') . "\n" .
+                "Taux de participation: {$this->taux_participation}%\n\n" .
+                "Procédez au dépouillement."
+            );
+        }
+
+        return $this;
+    }
+
+    public function commencerDepouillement($user)
+    {
+        if ($this->status !== self::STATUS_FERME) {
+            throw new \Exception('Le dépouillement ne peut commencer que sur un bureau fermé.');
+        }
+
+        $this->update([
+            'status' => self::STATUS_DEPOUILLEMENT,
+            'metadata' => array_merge($this->metadata ?: [], [
+                'counting_started_by' => $user->id,
+                'counting_started_at' => now()
+            ])
+        ]);
+
+        // Notification
+        foreach ($this->agents as $agent) {
+            app('ultramsg')->sendMessage(
+                $agent->telephone,
+                "🔢 DÉPOUILLEMENT COMMENCÉ\n\n" .
+                "Le dépouillement du bureau '{$this->nom}' a commencé.\n" .
+                "Heure de début: " . now()->format('H:i')
+            );
+        }
+
+        return $this;
+    }
+
+    public function terminerDepouillement($resultats, $user)
+    {
+        if ($this->status !== self::STATUS_DEPOUILLEMENT) {
+            throw new \Exception('Le bureau doit être en dépouillement pour être terminé.');
+        }
+
+        // Enregistrer les résultats
+        foreach ($resultats as $candidatId => $votes) {
+            ResultatBureau::create([
+                'bureau_id' => $this->id,
+                'candidat_id' => $candidatId,
+                'votes_obtenus' => $votes,
+                'scrutin_id' => $this->scrutin_id
+            ]);
+        }
+
+        $this->update([
+            'status' => self::STATUS_TERMINE,
+            'resultats_transmis' => true,
+            'metadata' => array_merge($this->metadata ?: [], [
+                'counting_completed_by' => $user->id,
+                'counting_completed_at' => now(),
+                'results_data' => $resultats
+            ])
+        ]);
+
+        // Notification de fin
+        foreach ($this->agents as $agent) {
+            app('ultramsg')->sendMessage(
+                $agent->telephone,
+                "✅ DÉPOUILLEMENT TERMINÉ\n\n" .
+                "Le dépouillement du bureau '{$this->nom}' est terminé.\n" .
+                "Résultats transmis avec succès.\n" .
+                "Merci pour votre travail!"
+            );
+        }
+
+        return $this;
+    }
+
+    public function suspendre($raison, $user)
+    {
+        $this->update([
+            'status' => self::STATUS_SUSPENDU,
+            'metadata' => array_merge($this->metadata ?: [], [
+                'suspension_reason' => $raison,
+                'suspended_by' => $user->id,
+                'suspended_at' => now()
+            ])
+        ]);
+
+        // Notification d'urgence
+        foreach ($this->agents as $agent) {
+            app('ultramsg')->sendMessage(
+                $agent->telephone,
+                "⚠️ BUREAU SUSPENDU\n\n" .
+                "Le bureau '{$this->nom}' a été suspendu.\n" .
+                "Raison: {$raison}\n\n" .
+                "Contactez immédiatement votre superviseur."
+            );
+        }
+
+        return $this;
+    }
+
+    public function signalerIncident(IncidentElectoral $incident)
+    {
+        $this->increment('incidents_signales');
+
+        // Notification aux superviseurs
+        $superviseurs = $this->agents()->where('role', 'supervisor')->get();
+        foreach ($superviseurs as $superviseur) {
+            app('ultramsg')->sendMessage(
+                $superviseur->telephone,
+                "🚨 INCIDENT SIGNALÉ\n\n" .
+                "Bureau: {$this->nom}\n" .
+                "Type: {$incident->type}\n" .
+                "Description: {$incident->description}\n" .
+                "Heure: " . now()->format('H:i') . "\n\n" .
+                "Intervention requise!"
+            );
+        }
+
+        return $this;
+    }
+
+    // Méthodes de calcul
+    private function calculerTauxParticipation()
+    {
+        if ($this->electeurs_inscrits == 0) {
+            $this->update(['taux_participation' => 0]);
+            return;
+        }
+
+        $taux = round(($this->total_votes_cast / $this->electeurs_inscrits) * 100, 2);
+        $this->update(['taux_participation' => $taux]);
+    }
+
+    public function getStatistiques()
+    {
+        return [
+            'bureau' => [
+                'nom' => $this->nom,
+                'pays' => $this->pays,
+                'ville' => $this->ville,
+                'status' => $this->status_display
+            ],
+            'electeurs' => [
+                'inscrits' => $this->electeurs_inscrits,
+                'votants' => $this->total_votes_cast,
+                'taux_participation' => $this->taux_participation
+            ],
+            'votes' => [
+                'total' => $this->total_votes_cast,
+                'valides' => $this->votes_valides,
+                'blancs' => $this->votes_blancs,
+                'nuls' => $this->votes_nuls
+            ],
+            'incidents' => [
+                'total' => $this->incidents_signales,
+                'details' => $this->incidents()->get(['type', 'description', 'created_at'])
+            ],
+            'agents' => [
+                'total' => $this->agents()->count(),
+                'presents' => $this->agents()->where('status', 'present')->count()
+            ]
+        ];
+    }
+
+    // Méthodes d'export
+    public function getDataForExport()
+    {
+        return [
+            'code' => $this->code,
+            'nom' => $this->nom,
+            'pays' => $this->pays,
+            'ville' => $this->ville,
+            'consulat' => $this->consulat,
+            'adresse' => $this->adresse_complete,
+            'capacite_max' => $this->capacite_max,
+            'electeurs_inscrits' => $this->electeurs_inscrits,
+            'total_votes_cast' => $this->total_votes_cast,
+            'votes_valides' => $this->votes_valides,
+            'votes_blancs' => $this->votes_blancs,
+            'votes_nuls' => $this->votes_nuls,
+            'taux_participation' => $this->taux_participation,
+            'incidents_signales' => $this->incidents_signales,
+            'status' => $this->status_display,
+            'responsable' => ($this->responsable ? $this->responsable->name : 'N/A'),
+            'agents_count' => $this->agents()->count(),
+            'coordinates' => $this->coordinates
+        ];
+    }
+
+    // Méthodes de géolocalisation
+    public function getDistanceFrom($latitude, $longitude)
+    {
+        if (!$this->latitude || !$this->longitude) {
+            return null;
+        }
+
+        $earthRadius = 6371; // Rayon de la Terre en km
+
+        $latFrom = deg2rad($this->latitude);
+        $lonFrom = deg2rad($this->longitude);
+        $latTo = deg2rad($latitude);
+        $lonTo = deg2rad($longitude);
+
+        $latDelta = $latTo - $latFrom;
+        $lonDelta = $lonTo - $lonFrom;
+
+        $a = sin($latDelta / 2) * sin($latDelta / 2) +
+             cos($latFrom) * cos($latTo) *
+             sin($lonDelta / 2) * sin($lonDelta / 2);
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        return round($earthRadius * $c, 2);
+    }
+
+    public static function findNearestBureau($latitude, $longitude, $pays = null)
+    {
+        $query = self::active();
+        
+        if ($pays) {
+            $query->where('pays', $pays);
+        }
+
+        $bureaux = $query->whereNotNull('latitude')
+                        ->whereNotNull('longitude')
+                        ->get();
+
+        $nearest = null;
+        $minDistance = PHP_FLOAT_MAX;
+
+        foreach ($bureaux as $bureau) {
+            $distance = $bureau->getDistanceFrom($latitude, $longitude);
+            if ($distance < $minDistance) {
+                $minDistance = $distance;
+                $nearest = $bureau;
+            }
+        }
+
+        return $nearest;
+    }
+}

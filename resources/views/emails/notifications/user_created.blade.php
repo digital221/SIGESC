@@ -1,7 +1,7 @@
 @component('mail::message')
-# Bienvenue sur SENID
+# Bienvenue sur SIGESC
 
-Un compte utilisateur vient d'être créé pour vous sur la plateforme SENID.
+Un compte utilisateur vient d'être créé pour vous sur la plateforme SIGESC.
 
 - **Nom** : {{ $notifiable->name }}
 - **Email** : {{ $notifiable->email }}
@@ -13,5 +13,5 @@ Un compte utilisateur vient d'être créé pour vous sur la plateforme SENID.
 Se connecter
 @endcomponent
 
-Merci d'utiliser la plateforme SENID.
+Merci d'utiliser la plateforme SIGESC.
 @endcomponent

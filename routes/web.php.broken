@@ -1,0 +1,1141 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DashboardController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CitizenController;
+use App\Http\Controllers\ConsularCardController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\PrintJobController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\CardTemplateController;
+use App\Http\Controllers\PrinterController;
+use App\Http\Controllers\PrintJobItemController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\TranslationController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RoleController;
+
+use App\Http\Controllers\ConsularCardValidationController;
+use App\Http\Controllers\NotificationTemplateController;
+use App\Http\Controllers\Admin\LoginMonitoringController;
+use App\Http\Controllers\CivilStatusController;
+use App\Http\Controllers\VisaController;
+use App\Http\Controllers\LegalizationController;
+use App\Http\Controllers\PassportController;
+use App\Http\Controllers\ConsularCertificateController;
+use App\Http\Controllers\ElectoralAgentController;
+use App\Http\Controllers\VoterController;
+use App\Http\Controllers\BirthRecordController;
+use App\Http\Controllers\TimeSlotController;
+use App\Http\Controllers\Elections\ElectionsController;
+use App\Http\Controllers\Elections\CandidatsController;
+use App\Http\Controllers\Elections\IncidentsController;
+use App\Http\Controllers\Elections\ObserversController;
+use App\Http\Controllers\Elections\VotingResultController as ElectionsVotingResultController;
+use App\Http\Controllers\Elections\BureauxVoteController;
+use App\Http\Controllers\Elections\VotesController;
+use App\Http\Controllers\Elections\ElecteursController;
+use App\Http\Controllers\SocialAffairsController;
+use App\Http\Controllers\DocumentManagementController;
+use App\Http\Controllers\AppointmentController;
+
+Route::get('/', function () {
+  return view('welcome');
+});
+
+// Routes pour accéder au monitoring des connexions
+Route::get('/activity-logs', [App\Http\Controllers\Admin\LoginMonitoringController::class, 'index'])->name('activity.logs');
+Route::get('/activity-logs/export', [App\Http\Controllers\Admin\LoginMonitoringController::class, 'export'])->name('activity.logs.export');
+Route::delete('/activity-logs/{id}', [App\Http\Controllers\Admin\LoginMonitoringController::class, 'destroy'])->name('activity.logs.destroy');
+Route::delete('/activity-logs', [App\Http\Controllers\Admin\LoginMonitoringController::class, 'clear'])->name('activity.logs.clear');
+
+// Route de redirection de l'ancienne URL vers la nouvelle
+Route::redirect('/admin/login-monitoring', '/activity-logs');
+
+// Route pour servir le fichier de traduction DataTables
+Route::get('/assets/js/datatables-fr.json', function () {
+  return response()->file(resource_path('js/datatables-fr.json'));
+})->name('datatables.fr');
+
+// Route pour le changement de langue (navbar)
+Route::get('language/{lang}', function ($lang) {
+  if (in_array($lang, ['fr', 'en'])) {
+    session(['locale' => $lang]);
+  }
+  return back();
+})->name('language.switch');
+
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware(['auth'])->group(function () {
+  // Profile utilisateur
+  Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+  Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+  Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+  // Dashboard API routes
+  Route::get('/api/dashboard/stats', [DashboardController::class, 'getStats'])->name('dashboard.stats');
+  Route::get('/api/dashboard/activities', [DashboardController::class, 'getActivities'])->name('dashboard.activities');
+  
+  // Routes avancées pour le dashboard SIGESC
+  Route::post('/dashboard/search', [DashboardController::class, 'search'])->name('dashboard.search');
+  Route::get('/dashboard/urgent-tasks', [DashboardController::class, 'getUrgentTasks'])->name('dashboard.urgent-tasks');
+  Route::get('/dashboard/agents-data', [DashboardController::class, 'getAgentsData'])->name('dashboard.agents-data');
+  Route::post('/dashboard/export-excel', [DashboardController::class, 'exportExcel'])->name('dashboard.export-excel');
+  Route::get('/dashboard/critical-alerts', [DashboardController::class, 'getCriticalAlerts'])->name('dashboard.critical-alerts');
+  
+  // Routes dashboard pour rapports et notifications
+  Route::get('/reports/dashboard', [ReportController::class, 'dashboard'])->name('reports.dashboard');
+  Route::get('/notifications/dashboard', [NotificationController::class, 'dashboard'])->name('notifications.dashboard');
+
+  // Settings API routes
+  Route::get('/api/card-validity-settings', [SettingController::class, 'getCardValiditySettings'])->name('api.card-validity-settings');
+
+  // Consulats - Supprimé car chaque instance gère un seul consulat
+
+  // Citoyens
+  Route::get('citizens/dashboard', [CitizenController::class, 'dashboard'])->name('citizens.dashboard');
+  Route::get('citizens/expired-passports', [CitizenController::class, 'expiredPassports'])->name('citizens.expired-passports');
+  Route::resource('citizens', CitizenController::class);
+  Route::get('citizens/{citizen}/preview', [CitizenController::class, 'preview'])->name('citizens.preview');
+  Route::post('citizens/{citizen}/toggle-status', [CitizenController::class, 'toggleStatus'])->name('citizens.toggle-status');
+
+  // AJAX Routes for web interface (non-API, uses web auth)
+  Route::get('ajax/citizens/search', [CitizenController::class, 'search'])->name('ajax.citizens.search');
+  Route::get('ajax/citizens/{citizen}/cards', [CitizenController::class, 'getCards'])->name('ajax.citizens.cards');
+  Route::get('ajax/settings/card-validity', [SettingController::class, 'getCardValiditySettings'])->name('ajax.settings.card-validity');
+  
+  // Aperçu de la carte consulaire depuis la liste des citoyens
+  Route::get('citizens/{citizen}/card-preview', [CitizenController::class, 'cardPreview'])->name('citizens.card-preview');
+
+  // Cartes consulaires - Routes spécifiques d'abord
+  Route::get('consular-cards/dashboard', [ConsularCardController::class, 'dashboard'])->name('consular-cards.dashboard');
+  Route::get('consular-cards/data', [ConsularCardController::class, 'getCardsData'])->name('consular-cards.data');
+  Route::get('consular-cards/status/pending', [ConsularCardController::class, 'pending'])->name('consular-cards.pending');
+  Route::get('consular-cards/print/queue', [ConsularCardController::class, 'printQueue'])->name('consular-cards.print-queue');
+  
+  // Route de ressource après les routes spécifiques
+  Route::resource('consular-cards', ConsularCardController::class);
+  
+  // Autres routes spécifiques
+  Route::get('consular-cards/{consularCard}/details', [ConsularCardController::class, 'getDetails'])->name('consular-cards.details');
+  Route::post('consular-cards/{card}/approve', [ConsularCardController::class, 'approve'])->name('consular-cards.approve');
+  Route::post('consular-cards/{card}/reject', [ConsularCardController::class, 'reject'])->name('consular-cards.reject');
+  Route::post('consular-cards/{card}/print', [ConsularCardController::class, 'print'])->name('consular-cards.print');
+  Route::post('consular-cards/{card}/deliver', [ConsularCardController::class, 'deliver'])->name('consular-cards.deliver');
+  Route::get('consular-cards/{consularCard}/print-card', [ConsularCardController::class, 'printCard'])->name('consular-cards.print-card');
+  Route::post('citizens/{citizen}/create-card-automatic', [ConsularCardController::class, 'createAutomatic'])->name('consular-cards.create-automatic');
+
+  // WhatsApp Communication for Citizens
+  Route::post('citizens/{citizen}/send-whatsapp-message', [CitizenController::class, 'sendWhatsAppMessage'])->name('citizens.send-whatsapp-message');
+  Route::post('citizens/{citizen}/send-document-request', [CitizenController::class, 'sendDocumentRequest'])->name('citizens.send-document-request');
+  Route::post('citizens/{citizen}/send-quick-message', [CitizenController::class, 'sendQuickMessage'])->name('citizens.send-quick-message');
+  Route::get('citizens/{citizen}/whatsapp-messages', [CitizenController::class, 'getWhatsAppMessages'])->name('citizens.whatsapp-messages');
+  Route::get('citizens/{citizen}/whatsapp-history', [CitizenController::class, 'whatsappHistory'])->name('citizens.whatsapp-history');
+  
+  // Citizen Status Management
+  Route::post('citizens/{citizen}/toggle-status', [CitizenController::class, 'toggleStatus'])->name('citizens.toggle-status');
+
+  // Documents
+  Route::resource('documents', DocumentController::class);
+
+  // Impression
+  Route::prefix('printing')->name('printing.')->group(function () {
+    Route::get('jobs', [PrintJobController::class, 'index'])->name('jobs');
+    Route::get('printers', [PrinterController::class, 'index'])->name('printers');
+    Route::post('jobs/{job}/process', [PrintJobController::class, 'process'])->name('jobs.process');
+    Route::post('jobs/{job}/cancel', [PrintJobController::class, 'cancel'])->name('jobs.cancel');
+  });
+
+  // État Civil (SIGESC) - Services spécialisés
+  Route::prefix('civil-status')->name('civil-status.')->group(function () {
+    // Dashboard général État Civil - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [CivilStatusController::class, 'dashboard'])->name('dashboard');
+    Route::get('/', [CivilStatusController::class, 'index'])->name('index');
+    
+    // Création générale - Sélection du type d'acte
+    Route::get('/create', [CivilStatusController::class, 'create'])->name('create');
+    
+    // 1. Naissances
+    Route::prefix('births')->name('births.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'births'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createBirth'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeBirth'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showBirth'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editBirth'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateBirth'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyBirth'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateBirth'])->name('validate');
+      Route::post('{id}/register', [CivilStatusController::class, 'registerBirth'])->name('register');
+    });
+    
+    // 2. Mariages
+    Route::prefix('marriages')->name('marriages.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'marriages'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createMarriage'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeMarriage'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showMarriage'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editMarriage'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateMarriage'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyMarriage'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateMarriage'])->name('validate');
+      Route::post('{id}/register', [CivilStatusController::class, 'registerMarriage'])->name('register');
+    });
+    
+    // 3. Décès
+    Route::prefix('deaths')->name('deaths.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'deaths'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createDeath'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeDeath'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showDeath'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editDeath'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateDeath'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyDeath'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateDeath'])->name('validate');
+      Route::post('{id}/register', [CivilStatusController::class, 'registerDeath'])->name('register');
+    });
+    
+    // 4. Reconnaissances
+    Route::prefix('recognitions')->name('recognitions.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'recognitions'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createRecognition'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeRecognition'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showRecognition'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editRecognition'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateRecognition'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyRecognition'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateRecognition'])->name('validate');
+      Route::post('{id}/register', [CivilStatusController::class, 'registerRecognition'])->name('register');
+    });
+    
+    // 5. Rectifications/Corrections
+    Route::prefix('corrections')->name('corrections.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'corrections'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createCorrection'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeCorrection'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showCorrection'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editCorrection'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateCorrection'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyCorrection'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateCorrection'])->name('validate');
+      Route::post('{id}/approve', [CivilStatusController::class, 'approveCorrection'])->name('approve');
+    });
+    
+    // 6. Déclarations tardives
+    Route::prefix('late-declarations')->name('late-declarations.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'lateDeclarations'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createLateDeclaration'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeLateDeclaration'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showLateDeclaration'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editLateDeclaration'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateLateDeclaration'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyLateDeclaration'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateLateDeclaration'])->name('validate');
+      Route::post('{id}/authorize', [CivilStatusController::class, 'authorizeLateDeclaration'])->name('authorize');
+    });
+    
+    // 7. Transcriptions
+    Route::prefix('transcriptions')->name('transcriptions.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'transcriptions'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createTranscription'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeTranscription'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showTranscription'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editTranscription'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateTranscription'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyTranscription'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateTranscription'])->name('validate');
+      Route::post('{id}/transcribe', [CivilStatusController::class, 'transcribe'])->name('transcribe');
+    });
+    
+    // 8. Extraits et Copies
+    Route::prefix('extracts')->name('extracts.')->group(function () {
+      Route::get('/', [CivilStatusController::class, 'extracts'])->name('index');
+      Route::get('create', [CivilStatusController::class, 'createExtract'])->name('create');
+      Route::post('/', [CivilStatusController::class, 'storeExtract'])->name('store');
+      Route::get('{id}', [CivilStatusController::class, 'showExtract'])->name('show');
+      Route::get('{id}/edit', [CivilStatusController::class, 'editExtract'])->name('edit');
+      Route::put('{id}', [CivilStatusController::class, 'updateExtract'])->name('update');
+      Route::delete('{id}', [CivilStatusController::class, 'destroyExtract'])->name('destroy');
+      Route::post('{id}/validate', [CivilStatusController::class, 'validateExtract'])->name('validate');
+      Route::post('{id}/deliver', [CivilStatusController::class, 'deliverExtract'])->name('deliver');
+    });
+  });
+
+  // Routes temporaires pour éviter les erreurs (à implémenter plus tard)
+  Route::prefix('printing')->name('printing.')->group(function () {
+    Route::get('jobs', function() { return redirect()->route('dashboard'); })->name('jobs.index');
+    Route::get('jobs-list', function() { return redirect()->route('dashboard'); })->name('jobs');
+  });
+
+  // Rapports
+  Route::prefix('reports')->name('reports.')->group(function () {
+    Route::get('/', [ReportController::class, 'index'])->name('index');
+    Route::get('citizens', [ReportController::class, 'citizens'])->name('citizens');
+    Route::get('cards', [ReportController::class, 'cards'])->name('cards');
+    Route::get('export/{type}', [ReportController::class, 'export'])->name('export');
+  });
+
+  // Notifications avancées
+  Route::prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/', [NotificationController::class, 'store'])->name('store');
+    Route::get('{notification}', [NotificationController::class, 'show'])->name('show');
+    Route::delete('{notification}', [NotificationController::class, 'destroy'])->name('destroy');
+    Route::post('{notification}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('mark-as-read');
+    Route::post('{notification}/mark-as-unread', [NotificationController::class, 'markAsUnread'])->name('mark-as-unread');
+    Route::post('mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('mark-all-as-read');
+    Route::delete('clear-read', [NotificationController::class, 'clearRead'])->name('clear-read');
+    Route::get('export', [NotificationController::class, 'export'])->name('export');
+    Route::get('counters', [NotificationController::class, 'counters'])->name('counters');
+    Route::post('settings', [NotificationController::class, 'saveSettings'])->name('settings');
+  });
+
+  // Routes Visas
+  Route::prefix('visas')->name('visas.')->group(function () {
+    // Dashboard Visas - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [VisaController::class, 'dashboard'])->name('dashboard');
+    Route::get('/', [VisaController::class, 'index'])->name('index');
+    Route::get('/create', [VisaController::class, 'create'])->name('create');
+    Route::post('/', [VisaController::class, 'store'])->name('store');
+    Route::get('/{visa}', [VisaController::class, 'show'])->name('show');
+    Route::get('/{visa}/edit', [VisaController::class, 'edit'])->name('edit');
+    Route::put('/{visa}', [VisaController::class, 'update'])->name('update');
+    Route::delete('/{visa}', [VisaController::class, 'destroy'])->name('destroy');
+    
+    // Routes AJAX pour les actions de workflow
+    Route::post('/{visa}/review', [VisaController::class, 'review'])->name('review');
+    Route::post('/{visa}/approve', [VisaController::class, 'approve'])->name('approve');
+    Route::post('/{visa}/reject', [VisaController::class, 'reject'])->name('reject');
+    Route::post('/{visa}/schedule-interview', [VisaController::class, 'scheduleInterview'])->name('schedule-interview');
+    Route::post('/{visa}/issue', [VisaController::class, 'issue'])->name('issue');
+    Route::post('/{visa}/collect', [VisaController::class, 'collect'])->name('collect');
+    
+    // Route pour filtrer par type de visa
+    Route::get('/type/{type}', [VisaController::class, 'byType'])->name('by-type');
+  });
+
+  // Routes pour le module Légalisation
+  Route::prefix('legalizations')->name('legalizations.')->group(function () {
+    // Dashboard Légalisations - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [LegalizationController::class, 'dashboard'])->name('dashboard');
+    // Routes resourceful
+    Route::get('/', [LegalizationController::class, 'index'])->name('index');
+    Route::get('/create', [LegalizationController::class, 'create'])->name('create');
+    Route::post('/', [LegalizationController::class, 'store'])->name('store');
+    Route::get('/{legalization}', [LegalizationController::class, 'show'])->name('show');
+    Route::get('/{legalization}/edit', [LegalizationController::class, 'edit'])->name('edit');
+    Route::put('/{legalization}', [LegalizationController::class, 'update'])->name('update');
+    Route::delete('/{legalization}', [LegalizationController::class, 'destroy'])->name('destroy');
+    
+    // Routes AJAX pour le workflow
+    Route::post('/{legalization}/submit', [LegalizationController::class, 'submit'])->name('submit');
+    Route::post('/{legalization}/receive-document', [LegalizationController::class, 'receiveDocument'])->name('receive-document');
+    Route::post('/{legalization}/start-review', [LegalizationController::class, 'startReview'])->name('start-review');
+    Route::post('/{legalization}/start-translation', [LegalizationController::class, 'startTranslation'])->name('start-translation');
+    Route::post('/{legalization}/ready-for-legalization', [LegalizationController::class, 'readyForLegalization'])->name('ready-for-legalization');
+    Route::post('/{legalization}/legalize', [LegalizationController::class, 'legalize'])->name('legalize');
+    Route::post('/{legalization}/ready-for-collection', [LegalizationController::class, 'readyForCollection'])->name('ready-for-collection');
+    Route::post('/{legalization}/complete', [LegalizationController::class, 'complete'])->name('complete');
+    Route::post('/{legalization}/reject', [LegalizationController::class, 'reject'])->name('reject');
+    Route::post('/{legalization}/cancel', [LegalizationController::class, 'cancel'])->name('cancel');
+    
+    // Route pour filtrer par type de légalisation
+    Route::get('/type/{type}', [LegalizationController::class, 'byType'])->name('by-type');
+  });
+
+  // Routes pour le module Certificats Consulaires
+  Route::prefix('consular-certificates')->name('consular-certificates.')->group(function () {
+    // Dashboard Certificats Consulaires - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [ConsularCertificateController::class, 'dashboard'])->name('dashboard');
+    // Routes resourceful
+    Route::get('/', [ConsularCertificateController::class, 'index'])->name('index');
+    Route::get('/create', [ConsularCertificateController::class, 'create'])->name('create');
+    Route::post('/', [ConsularCertificateController::class, 'store'])->name('store');
+    Route::get('/{certificate}', [ConsularCertificateController::class, 'show'])->name('show');
+    Route::get('/{certificate}/edit', [ConsularCertificateController::class, 'edit'])->name('edit');
+    Route::put('/{certificate}', [ConsularCertificateController::class, 'update'])->name('update');
+    Route::delete('/{certificate}', [ConsularCertificateController::class, 'destroy'])->name('destroy');
+    
+    // Routes AJAX pour le workflow
+    Route::post('/{certificate}/submit', [ConsularCertificateController::class, 'submit'])->name('submit');
+    Route::post('/{certificate}/review', [ConsularCertificateController::class, 'review'])->name('review');
+    Route::post('/{certificate}/approve', [ConsularCertificateController::class, 'approve'])->name('approve');
+    Route::post('/{certificate}/reject', [ConsularCertificateController::class, 'reject'])->name('reject');
+    Route::post('/{certificate}/issue', [ConsularCertificateController::class, 'issue'])->name('issue');
+    Route::post('/{certificate}/collect', [ConsularCertificateController::class, 'collect'])->name('collect');
+    
+    // Route pour filtrer par type de certificat
+    Route::get('/type/{type}', [ConsularCertificateController::class, 'byType'])->name('by-type');
+    
+    // Routes pour les exports
+    Route::get('/export/excel', [ConsularCertificateController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [ConsularCertificateController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Module principal Élections SIGESC - Routes existantes conservées
+  Route::prefix('elections')->name('elections.')->group(function () {
+    // Dashboard principal Élections - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [ElectionsController::class, 'dashboard'])->name('dashboard');
+    // Routes principales
+    Route::get('/', [ElectionsController::class, 'index'])->name('index');
+    Route::get('/create', [ElectionsController::class, 'create'])->name('create');
+    Route::post('/', [ElectionsController::class, 'store'])->name('store');
+    Route::get('/{election}', [ElectionsController::class, 'show'])->name('show');
+    Route::get('/{election}/edit', [ElectionsController::class, 'edit'])->name('edit');
+    Route::put('/{election}', [ElectionsController::class, 'update'])->name('update');
+    Route::delete('/{election}', [ElectionsController::class, 'destroy'])->name('destroy');
+    
+    // Dashboard avancé
+    Route::get('/dashboard', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/dashboard/{election}', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'election'])->name('dashboard.election');
+    Route::get('/dashboard/{election}/tv-mode', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'tvMode'])->name('dashboard.tv-mode');
+    Route::get('/dashboard/{election}/real-time-data', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'realTimeData'])->name('dashboard.real-time');
+    Route::get('/dashboard/{election}/chart-data', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'chartData'])->name('dashboard.chart-data');
+    Route::get('/dashboard/{election}/country-stats', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'countryStats'])->name('dashboard.country-stats');
+    Route::post('/dashboard/test-notification', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'testNotification'])->name('dashboard.test-notification');
+    Route::get('/dashboard/test-google-maps', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'testGoogleMaps'])->name('dashboard.test-maps');
+    Route::post('/dashboard/{election}/refresh-cache', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'refreshCache'])->name('dashboard.refresh-cache');
+    Route::get('/dashboard/{election}/export-pdf', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'exportPDF'])->name('dashboard.export-pdf');
+    Route::get('/dashboard/{election}/alerts', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'getAlerts'])->name('dashboard.alerts');
+    Route::post('/dashboard/dismiss-alert', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'dismissAlert'])->name('dashboard.dismiss-alert');
+    Route::get('/dashboard/system-stats', [App\Http\Controllers\Elections\ElectionDashboardController::class, 'systemStats'])->name('dashboard.system-stats');
+    
+    // Actions workflow
+    Route::post('/{election}/activate', [ElectionsController::class, 'activate'])->name('activate');
+    Route::post('/{election}/start-voting', [ElectionsController::class, 'startVoting'])->name('start-voting');
+    Route::post('/{election}/complete', [ElectionsController::class, 'complete'])->name('complete');
+    Route::post('/{election}/cancel', [ElectionsController::class, 'cancel'])->name('cancel');
+    
+    // Exports
+    Route::get('/export/excel', [ElectionsController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [ElectionsController::class, 'exportPdf'])->name('export.pdf');
+    Route::get('/{election}/results/export', [ElectionsController::class, 'exportResults'])->name('results.export');
+  });
+
+
+  
+  // Gestion avancée des électeurs
+  Route::prefix('voters')->name('voters.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\VoterManagementController::class, 'index'])->name('index');
+    Route::get('/dashboard', [App\Http\Controllers\Elections\ElecteursController::class, 'dashboard'])->name('dashboard');
+    Route::get('/create', [App\Http\Controllers\Elections\VoterManagementController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\Elections\VoterManagementController::class, 'store'])->name('store');
+    Route::get('/{voter}', [App\Http\Controllers\Elections\VoterManagementController::class, 'show'])->name('show');
+    Route::get('/{voter}/edit', [VoterController::class, 'edit'])->name('edit');
+    Route::put('/{voter}', [VoterController::class, 'update'])->name('update');
+    Route::delete('/{voter}', [VoterController::class, 'destroy'])->name('destroy');
+    
+    // Actions de validation
+    Route::post('/{voter}/approve', [App\Http\Controllers\Elections\VoterManagementController::class, 'approve'])->name('approve');
+    Route::post('/{voter}/reject', [App\Http\Controllers\Elections\VoterManagementController::class, 'reject'])->name('reject');
+    Route::post('/{voter}/suspend', [App\Http\Controllers\Elections\VoterManagementController::class, 'suspend'])->name('suspend');
+    Route::post('/{voter}/reassign', [App\Http\Controllers\Elections\VoterManagementController::class, 'reassign'])->name('reassign');
+    
+    // Import et assignation en masse
+    Route::get('/import', [App\Http\Controllers\Elections\VoterManagementController::class, 'import'])->name('import');
+    Route::post('/import', [App\Http\Controllers\Elections\VoterManagementController::class, 'processImport'])->name('process-import');
+    Route::post('/bulk-assign', [App\Http\Controllers\Elections\VoterManagementController::class, 'bulkAssign'])->name('bulk-assign');
+    
+    // Exports et statistiques
+    Route::get('/export', [App\Http\Controllers\Elections\VoterManagementController::class, 'export'])->name('export');
+    Route::get('/stats', [App\Http\Controllers\Elections\VoterManagementController::class, 'stats'])->name('stats');
+    Route::get('/search', [App\Http\Controllers\Elections\VoterManagementController::class, 'search'])->name('search');
+  });
+
+  // Sous-module Candidats
+  Route::prefix('candidates')->name('candidates.')->group(function () {
+    // Dashboard Candidats - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [CandidatsController::class, 'dashboard'])->name('dashboard');
+    Route::get('/', [CandidatsController::class, 'index'])->name('index');
+    Route::get('/create', [CandidatsController::class, 'create'])->name('create');
+    Route::post('/', [CandidatsController::class, 'store'])->name('store');
+    Route::get('/{candidate}', [CandidatsController::class, 'show'])->name('show');
+    Route::get('/{candidate}/edit', [CandidatsController::class, 'edit'])->name('edit');
+    Route::put('/{candidate}', [CandidatsController::class, 'update'])->name('update');
+    Route::delete('/{candidate}', [CandidatsController::class, 'destroy'])->name('destroy');
+    
+    // Actions workflow
+    Route::post('/{candidate}/approve', [CandidatsController::class, 'approve'])->name('approve');
+    Route::post('/{candidate}/reject', [CandidatsController::class, 'reject'])->name('reject');
+    Route::post('/{candidate}/withdraw', [CandidatsController::class, 'withdraw'])->name('withdraw');
+  });
+
+  // Sous-module Bureaux de Vote
+  Route::prefix('voting-stations')->name('voting-stations.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\VotingStationController::class, 'index'])->name('index');
+    Route::get('/create', [App\Http\Controllers\Elections\VotingStationController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\Elections\VotingStationController::class, 'store'])->name('store');
+    Route::get('/{station}', [App\Http\Controllers\Elections\VotingStationController::class, 'show'])->name('show');
+    Route::get('/{station}/edit', [App\Http\Controllers\Elections\VotingStationController::class, 'edit'])->name('edit');
+    Route::put('/{station}', [App\Http\Controllers\Elections\VotingStationController::class, 'update'])->name('update');
+    Route::delete('/{station}', [App\Http\Controllers\Elections\VotingStationController::class, 'destroy'])->name('destroy');
+    
+    // Actions spécialisées
+    Route::post('/{station}/activate', [App\Http\Controllers\Elections\VotingStationController::class, 'activate'])->name('activate');
+    Route::post('/{station}/deactivate', [App\Http\Controllers\Elections\VotingStationController::class, 'deactivate'])->name('deactivate');
+    Route::get('/{station}/map', [App\Http\Controllers\Elections\VotingStationController::class, 'showMap'])->name('map');
+    Route::get('/map/all', [App\Http\Controllers\Elections\VotingStationController::class, 'mapAll'])->name('map.all');
+  });
+
+  // Sous-module Incidents
+  Route::prefix('incidents')->name('incidents.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\IncidentController::class, 'index'])->name('index');
+    Route::get('/create', [App\Http\Controllers\Elections\IncidentController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\Elections\IncidentController::class, 'store'])->name('store');
+    Route::get('/{incident}', [App\Http\Controllers\Elections\IncidentController::class, 'show'])->name('show');
+    Route::get('/{incident}/edit', [App\Http\Controllers\Elections\IncidentController::class, 'edit'])->name('edit');
+    Route::put('/{incident}', [App\Http\Controllers\Elections\IncidentController::class, 'update'])->name('update');
+    Route::delete('/{incident}', [App\Http\Controllers\Elections\IncidentController::class, 'destroy'])->name('destroy');
+    
+    // Actions workflow
+    Route::post('/{incident}/resolve', [App\Http\Controllers\Elections\IncidentController::class, 'resolve'])->name('resolve');
+    Route::post('/{incident}/escalate', [App\Http\Controllers\Elections\IncidentController::class, 'escalate'])->name('escalate');
+    Route::post('/{incident}/assign', [App\Http\Controllers\Elections\IncidentController::class, 'assign'])->name('assign');
+  });
+
+  // Sous-module Observateurs
+  Route::prefix('observers')->name('observers.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\ObserverController::class, 'index'])->name('index');
+    Route::get('/create', [App\Http\Controllers\Elections\ObserverController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\Elections\ObserverController::class, 'store'])->name('store');
+    Route::get('/{observer}', [App\Http\Controllers\Elections\ObserverController::class, 'show'])->name('show');
+    Route::get('/{observer}/edit', [App\Http\Controllers\Elections\ObserverController::class, 'edit'])->name('edit');
+    Route::put('/{observer}', [App\Http\Controllers\Elections\ObserverController::class, 'update'])->name('update');
+    Route::delete('/{observer}', [App\Http\Controllers\Elections\ObserverController::class, 'destroy'])->name('destroy');
+    
+    // Actions d'accréditation
+    Route::post('/{observer}/accredit', [App\Http\Controllers\Elections\ObserverController::class, 'accredit'])->name('accredit');
+    Route::post('/{observer}/revoke', [App\Http\Controllers\Elections\ObserverController::class, 'revoke'])->name('revoke');
+    Route::get('/{observer}/badge', [App\Http\Controllers\Elections\ObserverController::class, 'generateBadge'])->name('badge');
+  });
+
+  // Sous-module Résultats et Scrutins
+  Route::prefix('results')->name('results.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\VotingResultController::class, 'index'])->name('index');
+    Route::get('/{election}', [App\Http\Controllers\Elections\VotingResultController::class, 'election'])->name('election');
+    Route::get('/{election}/station/{station}', [App\Http\Controllers\Elections\VotingResultController::class, 'station'])->name('station');
+    Route::post('/{election}/station/{station}/submit', [App\Http\Controllers\Elections\VotingResultController::class, 'submitResults'])->name('submit');
+    Route::post('/{election}/station/{station}/validate', [App\Http\Controllers\Elections\VotingResultController::class, 'validateResults'])->name('validate');
+    Route::get('/{election}/consolidate', [App\Http\Controllers\Elections\VotingResultController::class, 'consolidate'])->name('consolidate');
+    Route::post('/{election}/publish', [App\Http\Controllers\Elections\VotingResultController::class, 'publish'])->name('publish');
+  });
+
+  // Sous-module Agents Électoraux
+  Route::prefix('electoral-agents')->name('electoral-agents.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'index'])->name('index');
+    Route::get('/create', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'store'])->name('store');
+    Route::get('/{agent}', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'show'])->name('show');
+    Route::get('/{agent}/edit', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'edit'])->name('edit');
+    Route::put('/{agent}', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'update'])->name('update');
+    Route::delete('/{agent}', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'destroy'])->name('destroy');
+    
+    // Formation et certification
+    Route::get('/{agent}/training', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'training'])->name('training');
+    Route::post('/{agent}/certify', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'certify'])->name('certify');
+    Route::post('/{agent}/assign-station', [App\Http\Controllers\Elections\ElectoralAgentController::class, 'assignStation'])->name('assign-station');
+  });
+
+  // Sous-module Notifications et Communications
+  Route::prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\NotificationController::class, 'index'])->name('index');
+    Route::post('/send', [App\Http\Controllers\Elections\NotificationController::class, 'send'])->name('send');
+    Route::post('/broadcast', [App\Http\Controllers\Elections\NotificationController::class, 'broadcast'])->name('broadcast');
+    Route::get('/templates', [App\Http\Controllers\Elections\NotificationController::class, 'templates'])->name('templates');
+    Route::post('/test-whatsapp', [App\Http\Controllers\Elections\NotificationController::class, 'testWhatsApp'])->name('test-whatsapp');
+  });
+
+  // Sous-module Archives et Historique
+  Route::prefix('archives')->name('archives.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\ArchiveController::class, 'index'])->name('index');
+    Route::get('/{election}', [App\Http\Controllers\Elections\ArchiveController::class, 'election'])->name('election');
+    Route::post('/{election}/archive', [App\Http\Controllers\Elections\ArchiveController::class, 'archive'])->name('archive');
+    Route::get('/{election}/documents', [App\Http\Controllers\Elections\ArchiveController::class, 'documents'])->name('documents');
+    Route::get('/export/{election}', [App\Http\Controllers\Elections\ArchiveController::class, 'export'])->name('export');
+  });
+    
+    // Actions workflow AJAX
+    Route::post('/{voter}/approve', [VoterController::class, 'approve'])->name('approve');
+    Route::post('/{voter}/reject', [VoterController::class, 'reject'])->name('reject');
+    Route::post('/{voter}/suspend', [VoterController::class, 'suspend'])->name('suspend');
+    Route::post('/{voter}/assign-station', [VoterController::class, 'assignStation'])->name('assign-station');
+    
+    // Filtres
+    Route::get('/by-status/{status}', [VoterController::class, 'byStatus'])->name('by-status');
+    Route::get('/by-station/{station}', [VoterController::class, 'byStation'])->name('by-station');
+    
+    // Exports
+    Route::get('/export/excel', [VoterController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [VoterController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+
+  // Sous-module Agents Électoraux
+  Route::prefix('electoral-agents')->name('electoral_agents.')->group(function () {
+    Route::get('/', [ElectoralAgentController::class, 'index'])->name('index');
+    Route::get('/dashboard', [ElectoralAgentController::class, 'dashboard'])->name('dashboard');
+    Route::get('/create', [ElectoralAgentController::class, 'create'])->name('create');
+    Route::post('/', [ElectoralAgentController::class, 'store'])->name('store');
+    Route::get('/{agent}', [ElectoralAgentController::class, 'show'])->name('show');
+    Route::get('/{agent}/edit', [ElectoralAgentController::class, 'edit'])->name('edit');
+    Route::put('/{agent}', [ElectoralAgentController::class, 'update'])->name('update');
+    Route::delete('/{agent}', [ElectoralAgentController::class, 'destroy'])->name('destroy');
+    
+    // Actions workflow AJAX
+    Route::post('/{agent}/assign', [ElectoralAgentController::class, 'assign'])->name('assign');
+    Route::post('/{agent}/mark-present', [ElectoralAgentController::class, 'markPresent'])->name('mark-present');
+    Route::post('/{agent}/mark-absent', [ElectoralAgentController::class, 'markAbsent'])->name('mark-absent');
+    Route::post('/{agent}/check-out', [ElectoralAgentController::class, 'checkOut'])->name('check-out');
+    Route::post('/{agent}/rate-performance', [ElectoralAgentController::class, 'ratePerformance'])->name('rate-performance');
+    Route::post('/{agent}/reassign', [ElectoralAgentController::class, 'reassign'])->name('reassign');
+    
+    // Filtres
+    Route::get('/by-role/{role}', [ElectoralAgentController::class, 'byRole'])->name('by-role');
+    Route::get('/by-station/{station}', [ElectoralAgentController::class, 'byStation'])->name('by-station');
+    Route::get('/active', [ElectoralAgentController::class, 'active'])->name('active');
+    Route::get('/available', [ElectoralAgentController::class, 'available'])->name('available');
+    
+    // Exports
+    Route::get('/export/excel', [ElectoralAgentController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [ElectoralAgentController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Sous-module Résultats de Vote
+  Route::prefix('voting-results')->name('voting_results.')->group(function () {
+    Route::get('/', [ElectionsVotingResultController::class, 'index'])->name('index');
+    Route::get('/dashboard', [ElectionsVotingResultController::class, 'dashboard'])->name('dashboard');
+    Route::get('/create', [ElectionsVotingResultController::class, 'create'])->name('create');
+    Route::post('/', [ElectionsVotingResultController::class, 'store'])->name('store');
+    Route::get('/{result}', [ElectionsVotingResultController::class, 'show'])->name('show');
+    Route::get('/{result}/edit', [ElectionsVotingResultController::class, 'edit'])->name('edit');
+    Route::put('/{result}', [ElectionsVotingResultController::class, 'update'])->name('update');
+    Route::delete('/{result}', [ElectionsVotingResultController::class, 'destroy'])->name('destroy');
+    
+    // Actions workflow AJAX
+    Route::post('/{result}/submit', [ElectionsVotingResultController::class, 'submit'])->name('submit');
+    Route::post('/{result}/validate', [ElectionsVotingResultController::class, 'validateResult'])->name('validate');
+    Route::post('/{result}/reject', [ElectionsVotingResultController::class, 'reject'])->name('reject');
+    Route::post('/{result}/publish', [ElectionsVotingResultController::class, 'publish'])->name('publish');
+    
+    // Comparaison et analyse
+    Route::get('/compare/stations', [ElectionsVotingResultController::class, 'compare'])->name('compare');
+    Route::get('/analysis/anomalies', [ElectionsVotingResultController::class, 'detectAnomalies'])->name('anomalies');
+    
+    // Filtres
+    Route::get('/by-election/{election}', [ElectionsVotingResultController::class, 'byElection'])->name('by-election');
+    Route::get('/by-station/{station}', [ElectionsVotingResultController::class, 'byStation'])->name('by-station');
+    Route::get('/by-candidate/{candidate}', [ElectionsVotingResultController::class, 'byCandidate'])->name('by-candidate');
+    
+    // Exports
+    Route::get('/export/excel', [ElectionsVotingResultController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [ElectionsVotingResultController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Sous-module Incidents Électoraux
+  Route::prefix('election-incidents')->name('election_incidents.')->group(function () {
+    Route::get('/', [IncidentsController::class, 'index'])->name('index');
+    Route::get('/dashboard', [IncidentsController::class, 'dashboard'])->name('dashboard');
+    Route::get('/create', [IncidentsController::class, 'create'])->name('create');
+    Route::post('/', [IncidentsController::class, 'store'])->name('store');
+    Route::get('/{incident}', [IncidentsController::class, 'show'])->name('show');
+    Route::get('/{incident}/edit', [IncidentsController::class, 'edit'])->name('edit');
+    Route::put('/{incident}', [IncidentsController::class, 'update'])->name('update');
+    Route::delete('/{incident}', [IncidentsController::class, 'destroy'])->name('destroy');
+    
+    // Actions workflow AJAX
+    Route::post('/{incident}/assign', [IncidentsController::class, 'assign'])->name('assign');
+    Route::post('/{incident}/escalate', [IncidentsController::class, 'escalate'])->name('escalate');
+    Route::post('/{incident}/resolve', [IncidentsController::class, 'resolve'])->name('resolve');
+    Route::post('/{incident}/add-evidence', [IncidentsController::class, 'addEvidence'])->name('add-evidence');
+    
+    // Filtres
+    Route::get('/by-type/{type}', [IncidentsController::class, 'byType'])->name('by-type');
+    Route::get('/by-severity/{severity}', [IncidentsController::class, 'bySeverity'])->name('by-severity');
+    Route::get('/by-status/{status}', [IncidentsController::class, 'byStatus'])->name('by-status');
+    Route::get('/assigned-to/{user}', [IncidentsController::class, 'assignedTo'])->name('assigned-to');
+    
+    // Timeline et historique
+    Route::get('/{incident}/timeline', [IncidentsController::class, 'timeline'])->name('timeline');
+    Route::get('/{incident}/history', [IncidentsController::class, 'history'])->name('history');
+    
+    // Exports
+    Route::get('/export/excel', [IncidentsController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [IncidentsController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Sous-module Observateurs Électoraux
+  Route::prefix('election-observers')->name('election_observers.')->group(function () {
+    Route::get('/', [ObserversController::class, 'index'])->name('index');
+    Route::get('/dashboard', [ObserversController::class, 'dashboard'])->name('dashboard');
+    Route::get('/create', [ObserversController::class, 'create'])->name('create');
+    Route::post('/', [ObserversController::class, 'store'])->name('store');
+    Route::get('/{observer}', [ObserversController::class, 'show'])->name('show');
+    Route::get('/{observer}/edit', [ObserversController::class, 'edit'])->name('edit');
+    Route::put('/{observer}', [ObserversController::class, 'update'])->name('update');
+    Route::delete('/{observer}', [ObserversController::class, 'destroy'])->name('destroy');
+    
+    // Actions d'accréditation AJAX
+    Route::post('/{observer}/accredit', [ObserversController::class, 'accredit'])->name('accredit');
+    Route::post('/{observer}/revoke', [ObserversController::class, 'revoke'])->name('revoke');
+    Route::post('/{observer}/assign-station', [ObserversController::class, 'assignStation'])->name('assign-station');
+    
+    // Filtres
+    Route::get('/by-type/{type}', [ObserversController::class, 'byType'])->name('by-type');
+    Route::get('/by-status/{status}', [ObserversController::class, 'byStatus'])->name('by-status');
+    Route::get('/by-access-level/{level}', [ObserversController::class, 'byAccessLevel'])->name('by-access-level');
+    Route::get('/accredited', [ObserversController::class, 'accredited'])->name('accredited');
+    
+    // Documents et certificats
+    Route::get('/{observer}/certificate', [ObserversController::class, 'generateCertificate'])->name('certificate');
+    Route::get('/{observer}/documents', [ObserversController::class, 'documents'])->name('documents');
+    
+    // Exports
+    Route::get('/export/excel', [ObserversController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [ObserversController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Sous-module Bureaux de Vote
+  Route::prefix('voting-stations')->name('voting_stations.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\BureauxVoteController::class, 'index'])->name('index');
+    Route::get('/dashboard', [App\Http\Controllers\Elections\BureauxVoteController::class, 'dashboard'])->name('dashboard');
+    Route::get('/create', [App\Http\Controllers\Elections\BureauxVoteController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\Elections\BureauxVoteController::class, 'store'])->name('store');
+    Route::get('/{station}', [App\Http\Controllers\Elections\BureauxVoteController::class, 'show'])->name('show');
+    Route::get('/{station}/edit', [App\Http\Controllers\Elections\BureauxVoteController::class, 'edit'])->name('edit');
+    Route::put('/{station}', [App\Http\Controllers\Elections\BureauxVoteController::class, 'update'])->name('update');
+    Route::delete('/{station}', [App\Http\Controllers\Elections\BureauxVoteController::class, 'destroy'])->name('destroy');
+    
+    // Actions workflow
+    Route::post('/{station}/open', [App\Http\Controllers\Elections\BureauxVoteController::class, 'open'])->name('open');
+    Route::post('/{station}/close', [App\Http\Controllers\Elections\BureauxVoteController::class, 'close'])->name('close');
+    Route::post('/{station}/suspend', [App\Http\Controllers\Elections\BureauxVoteController::class, 'suspend'])->name('suspend');
+    
+    // Exports
+    Route::get('/export/excel', [App\Http\Controllers\Elections\BureauxVoteController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [App\Http\Controllers\Elections\BureauxVoteController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Sous-module Votes
+  Route::prefix('votes')->name('votes.')->group(function () {
+    Route::get('/', [App\Http\Controllers\Elections\VotesController::class, 'index'])->name('index');
+    Route::get('/dashboard', [App\Http\Controllers\Elections\VotesController::class, 'dashboard'])->name('dashboard');
+    Route::get('/{vote}', [App\Http\Controllers\Elections\VotesController::class, 'show'])->name('show');
+    
+    // Actions de vote
+    Route::post('/cast', [App\Http\Controllers\Elections\VotesController::class, 'cast'])->name('cast');
+    Route::get('/verify/{token}', [App\Http\Controllers\Elections\VotesController::class, 'verify'])->name('verify');
+    
+    // Statistiques et exports
+    Route::get('/stats', [App\Http\Controllers\Elections\VotesController::class, 'stats'])->name('stats');
+    Route::get('/export/excel', [App\Http\Controllers\Elections\VotesController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [App\Http\Controllers\Elections\VotesController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Routes Affaires Sociales
+  Route::prefix('social-affairs')->name('social-affairs.')->group(function () {
+    // Dashboard Affaires Sociales - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [SocialAffairsController::class, 'dashboard'])->name('dashboard');
+    // Routes resourceful
+    Route::get('/', [SocialAffairsController::class, 'index'])->name('index');
+    Route::get('/create', [SocialAffairsController::class, 'create'])->name('create');
+    Route::post('/', [SocialAffairsController::class, 'store'])->name('store');
+    Route::get('/{socialCase}', [SocialAffairsController::class, 'show'])->name('show');
+    Route::get('/{socialCase}/edit', [SocialAffairsController::class, 'edit'])->name('edit');
+    Route::put('/{socialCase}', [SocialAffairsController::class, 'update'])->name('update');
+    Route::delete('/{socialCase}', [SocialAffairsController::class, 'destroy'])->name('destroy');
+    
+    // Routes AJAX pour les actions de workflow
+    Route::post('/{socialCase}/submit', [SocialAffairsController::class, 'submit'])->name('submit');
+    Route::post('/{socialCase}/start-review', [SocialAffairsController::class, 'startReview'])->name('start-review');
+    Route::post('/{socialCase}/approve', [SocialAffairsController::class, 'approve'])->name('approve');
+    Route::post('/{socialCase}/reject', [SocialAffairsController::class, 'reject'])->name('reject');
+    Route::post('/{socialCase}/complete', [SocialAffairsController::class, 'complete'])->name('complete');
+    Route::post('/{socialCase}/cancel', [SocialAffairsController::class, 'cancel'])->name('cancel');
+    
+    // Routes pour gestion des documents
+    Route::post('/{socialCase}/upload-document', [SocialAffairsController::class, 'uploadDocument'])->name('upload-document');
+    Route::delete('/{socialCase}/remove-document/{index}', [SocialAffairsController::class, 'removeDocument'])->name('remove-document');
+    
+    // Routes d'export
+    Route::get('/export/excel', [SocialAffairsController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [SocialAffairsController::class, 'exportPdf'])->name('export.pdf');
+    
+    // Route pour filtrer par type d'affaire sociale
+    Route::get('/type/{type}', [SocialAffairsController::class, 'byType'])->name('by-type');
+  });
+
+  // Routes Rendez-vous/Accueil
+  Route::prefix('appointments')->name('appointments.')->group(function () {
+    // Dashboard Rendez-vous - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [AppointmentController::class, 'dashboard'])->name('dashboard');
+    // Routes resourceful
+    Route::get('/', [AppointmentController::class, 'index'])->name('index');
+    Route::get('/create', [AppointmentController::class, 'create'])->name('create');
+    Route::post('/', [AppointmentController::class, 'store'])->name('store');
+    Route::get('/{appointment}', [AppointmentController::class, 'show'])->name('show');
+    Route::get('/{appointment}/edit', [AppointmentController::class, 'edit'])->name('edit');
+    Route::put('/{appointment}', [AppointmentController::class, 'update'])->name('update');
+    Route::delete('/{appointment}', [AppointmentController::class, 'destroy'])->name('destroy');
+    
+    // Routes AJAX pour les actions de workflow
+    Route::post('/{appointment}/confirm', [AppointmentController::class, 'confirm'])->name('confirm');
+    Route::post('/{appointment}/check-in', [AppointmentController::class, 'checkIn'])->name('check-in');
+    Route::post('/{appointment}/start-service', [AppointmentController::class, 'startService'])->name('start-service');
+    Route::post('/{appointment}/complete', [AppointmentController::class, 'complete'])->name('complete');
+    Route::post('/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('cancel');
+    Route::post('/{appointment}/mark-no-show', [AppointmentController::class, 'markAsNoShow'])->name('mark-no-show');
+    Route::post('/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])->name('reschedule');
+    
+    // API pour créneaux disponibles
+    Route::get('/available-slots', [AppointmentController::class, 'getAvailableSlots'])->name('available-slots');
+    
+    // Scan QR pour check-in
+    Route::post('/scan-qr-checkin', [AppointmentController::class, 'scanQRCheckIn'])->name('scan-qr-checkin');
+    
+    // Routes d'export
+    Route::get('/export/excel', [AppointmentController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [AppointmentController::class, 'exportPdf'])->name('export.pdf');
+  });
+
+  // Routes Créneaux Horaires (Time Slots) - MAINTENANT ACTIVES
+  Route::prefix('time-slots')->name('time-slots.')->group(function () {
+    // Routes resourceful
+    Route::get('/', [TimeSlotController::class, 'index'])->name('index');
+    Route::get('/create', [TimeSlotController::class, 'create'])->name('create');
+    Route::post('/', [TimeSlotController::class, 'store'])->name('store');
+    Route::get('/{timeSlot}', [TimeSlotController::class, 'show'])->name('show');
+    Route::get('/{timeSlot}/edit', [TimeSlotController::class, 'edit'])->name('edit');
+    Route::put('/{timeSlot}', [TimeSlotController::class, 'update'])->name('update');
+    Route::delete('/{timeSlot}', [TimeSlotController::class, 'destroy'])->name('destroy');
+    
+    // Actions de gestion
+    Route::post('/{timeSlot}/activate', [TimeSlotController::class, 'activate'])->name('activate');
+    Route::post('/{timeSlot}/deactivate', [TimeSlotController::class, 'deactivate'])->name('deactivate');
+    Route::post('/{timeSlot}/book', [TimeSlotController::class, 'book'])->name('book');
+    Route::post('/{timeSlot}/unbook', [TimeSlotController::class, 'unbook'])->name('unbook');
+    
+    // Génération automatique de créneaux
+    Route::post('/generate', [TimeSlotController::class, 'generateSlots'])->name('generate');
+    Route::post('/bulk-create', [TimeSlotController::class, 'bulkCreate'])->name('bulk-create');
+    
+    // API pour disponibilité
+    Route::get('/availability/{date}', [TimeSlotController::class, 'getAvailability'])->name('availability');
+    Route::get('/by-service/{serviceType}', [TimeSlotController::class, 'byServiceType'])->name('by-service');
+  });
+
+  // Routes Accueil/Réception - TEMPORAIREMENT COMMENTÉES
+  // TODO: Créer le ReceptionController manquant
+  /*
+  Route::prefix('reception')->name('reception.')->group(function () {
+    // Dashboard accueil
+    Route::get('/', [ReceptionController::class, 'index'])->name('index');
+    Route::get('/dashboard', [ReceptionController::class, 'dashboard'])->name('dashboard');
+    
+    // Gestion file d'attente
+    Route::get('/queue', [ReceptionController::class, 'queue'])->name('queue');
+    Route::post('/call-next', [ReceptionController::class, 'callNext'])->name('call-next');
+    Route::post('/call-appointment/{appointment}', [ReceptionController::class, 'callAppointment'])->name('call-appointment');
+    
+    // Check-in rapide
+    Route::get('/quick-checkin', [ReceptionController::class, 'quickCheckIn'])->name('quick-checkin');
+    Route::post('/process-checkin', [ReceptionController::class, 'processCheckIn'])->name('process-checkin');
+    
+    // Scan QR
+    Route::get('/scan-qr', [ReceptionController::class, 'scanQR'])->name('scan-qr');
+    Route::post('/scan-qr-process', [ReceptionController::class, 'processScanQR'])->name('scan-qr-process');
+    
+    // Statistiques temps réel
+    Route::get('/live-stats', [ReceptionController::class, 'liveStats'])->name('live-stats');
+    Route::get('/waiting-times', [ReceptionController::class, 'waitingTimes'])->name('waiting-times');
+  });
+  */
+
+  // Note: Les routes des paramètres sont maintenant uniquement définies dans le groupe avec le middleware 'permission:manage_settings'
+
+  // Gestion des rôles et permissions (doit être AVANT la ressource users)
+  Route::get('users/roles', [UserController::class, 'roles'])->name('users.roles');
+  Route::post('users/roles', [UserController::class, 'storeRole'])->name('users.roles.store');
+  Route::put('users/roles/{role}', [UserController::class, 'updateRole'])->name('users.roles.update');
+  Route::delete('users/roles/{role}', [UserController::class, 'destroyRole'])->name('users.roles.destroy');
+  Route::post('users/{user}/assign-role', [UserController::class, 'assignRole'])->name('users.assign-role');
+  Route::post('users/{user}/assign-permission', [UserController::class, 'assignPermission'])->name('users.assign-permission');
+
+  // Administration
+  Route::resource('users', UserController::class);
+  Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+  // Route resource activity-logs supprimée pour éviter le conflit avec les routes individuelles définies plus haut
+  Route::resource('notifications', NotificationController::class);
+  Route::resource('settings', SettingController::class);
+  Route::resource('card-templates', CardTemplateController::class);
+  Route::resource('printers', PrinterController::class);
+  Route::resource('print-job-items', PrintJobItemController::class);
+  Route::resource('languages', LanguageController::class);
+  Route::resource('translations', TranslationController::class);
+
+  // Routes pour la gestion des rôles
+  Route::middleware(['auth', 'permission:view_users'])->group(function () {
+    Route::resource('roles', RoleController::class);
+  });
+
+  // Routes pour le monitoring des connexions
+  Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login-monitoring', [LoginMonitoringController::class, 'index'])->name('login-monitoring.index');
+    Route::get('/login-monitoring/export', [LoginMonitoringController::class, 'export'])->name('login-monitoring.export');
+    Route::delete('/login-monitoring/{loginHistory}', [LoginMonitoringController::class, 'destroy'])->name('login-monitoring.destroy');
+    Route::post('/login-monitoring/clear', [LoginMonitoringController::class, 'clear'])->name('login-monitoring.clear');
+  });
+
+  // Routes pour les paramètres
+  Route::middleware(['auth', 'permission:manage_settings'])->group(function () {
+    Route::get('/settings-dashboard', [SettingController::class, 'index'])->name('settings.index'); // Renommé pour éviter les conflits
+    Route::get('/consulate', [SettingController::class, 'consulate'])->name('settings.consulate');
+    Route::put('/consulate', [SettingController::class, 'updateConsulate'])->name('settings.consulate.update');
+    Route::get('/whatsapp', [SettingController::class, 'whatsapp'])->name('settings.whatsapp');
+    Route::put('/whatsapp', [SettingController::class, 'updateWhatsApp'])->name('settings.whatsapp.update');
+    Route::post('/whatsapp/test', [SettingController::class, 'testWhatsApp'])->name('settings.whatsapp.test');
+    Route::post('/whatsapp/test-message', [SettingController::class, 'sendWhatsappTestMessage'])->name('settings.whatsapp.test-message');
+    Route::get('/modules', [SettingController::class, 'modules'])->name('settings.modules');
+    Route::post('/modules', [SettingController::class, 'updateModules'])->name('settings.modules.update');
+    Route::get('/workflows', [SettingController::class, 'workflows'])->name('settings.workflows');
+    Route::post('/workflows', [SettingController::class, 'updateWorkflows'])->name('settings.workflows.update');
+    Route::get('/documents', [SettingController::class, 'documents'])->name('settings.documents');
+    Route::post('/documents', [SettingController::class, 'updateDocuments'])->name('settings.documents.update');
+    Route::get('/permissions', [SettingController::class, 'permissions'])->name('settings.permissions');
+    Route::post('/permissions', [SettingController::class, 'updatePermissions'])->name('settings.permissions.update');
+    Route::get('/ai-config', [SettingController::class, 'aiConfig'])->name('settings.ai-config');
+    Route::post('/ai-config', [SettingController::class, 'updateAiConfig'])->name('settings.ai-config.update');
+    Route::post('/cards', [SettingController::class, 'updateCards'])->name('settings.cards.update');
+    
+    // Routes pour les nouvelles sections de paramètres
+    Route::get('/email', [SettingController::class, 'email'])->name('settings.email');
+    Route::post('/email', [SettingController::class, 'updateEmail'])->name('settings.email.update');
+    Route::post('/email/test', [SettingController::class, 'testEmail'])->name('settings.email.test');
+    
+    Route::get('/security', [SettingController::class, 'security'])->name('settings.security');
+    Route::post('/security', [SettingController::class, 'updateSecurity'])->name('settings.security.update');
+    
+    Route::get('/notifications', [SettingController::class, 'notifications'])->name('settings.notifications');
+    Route::post('/notifications', [SettingController::class, 'updateNotifications'])->name('settings.notifications.update');
+    Route::post('/notifications/test', [SettingController::class, 'testNotification'])->name('settings.notifications.test');
+    
+    Route::get('/backup', [SettingController::class, 'backup'])->name('settings.backup');
+    Route::post('/backup', [SettingController::class, 'updateBackup'])->name('settings.backup.update');
+    Route::post('/backup/create', [SettingController::class, 'createBackup'])->name('settings.backup.create');
+    Route::post('/backup/test', [SettingController::class, 'testBackup'])->name('settings.backup.test');
+    Route::get('/backup/download/{id}', [SettingController::class, 'downloadBackup'])->name('settings.backup.download');
+    Route::post('/backup/restore/{id}', [SettingController::class, 'restoreBackup'])->name('settings.backup.restore');
+    Route::delete('/backup/delete/{id}', [SettingController::class, 'deleteBackup'])->name('settings.backup.delete');
+    
+    Route::get('/templates', [SettingController::class, 'templates'])->name('settings.templates');
+    Route::post('/templates', [SettingController::class, 'storeTemplate'])->name('settings.templates.store');
+    Route::get('/templates/{id}', [SettingController::class, 'showTemplate'])->name('settings.templates.show');
+    Route::put('/templates/{id}', [SettingController::class, 'updateTemplate'])->name('settings.templates.update');
+    Route::delete('/templates/{id}', [SettingController::class, 'destroyTemplate'])->name('settings.templates.destroy');
+    Route::get('/templates/{id}/preview', [SettingController::class, 'previewTemplate'])->name('settings.templates.preview');
+    Route::post('/templates/{id}/duplicate', [SettingController::class, 'duplicateTemplate'])->name('settings.templates.duplicate');
+    Route::get('/templates/{id}/download', [SettingController::class, 'downloadTemplate'])->name('settings.templates.download');
+    
+    // Routes WhatsApp manquantes
+    Route::get('/whatsapp/history', [SettingController::class, 'whatsappHistory'])->name('settings.whatsapp.history');
+    Route::get('/whatsapp/history/{id}', [SettingController::class, 'whatsappMessageDetails'])->name('settings.whatsapp.history.details');
+    
+    // Route AI test
+    Route::post('/ai-test', [SettingController::class, 'testAIConnection'])->name('settings.ai-test');
+    
+    // Notification Templates
+    Route::get('notification-templates', [NotificationTemplateController::class, 'index'])->name('notification-templates.index');
+    Route::get('notification-templates/create', [NotificationTemplateController::class, 'create'])->name('notification-templates.create');
+    Route::post('notification-templates', [NotificationTemplateController::class, 'store'])->name('notification-templates.store');
+    Route::get('notification-templates/{template}/edit', [NotificationTemplateController::class, 'edit'])->name('notification-templates.edit');
+    Route::put('notification-templates/{template}', [NotificationTemplateController::class, 'update'])->name('notification-templates.update');
+    Route::delete('notification-templates/{template}', [NotificationTemplateController::class, 'destroy'])->name('notification-templates.destroy');
+    Route::post('notification-templates/{template}/toggle', [NotificationTemplateController::class, 'toggle'])->name('notification-templates.toggle');
+  });
+
+  // Routes pour la validation des cartes consulaires
+  Route::post('/cards/{card}/submit', [ConsularCardValidationController::class, 'submit'])->name('cards.submit');
+  Route::post('/cards/{card}/validate', [ConsularCardValidationController::class, 'validateCard'])->name('cards.validate');
+  Route::post('/cards/{card}/approve', [ConsularCardValidationController::class, 'approve'])->name('cards.approve');
+  Route::post('/cards/{card}/reject', [ConsularCardValidationController::class, 'reject'])->name('cards.reject');
+
+  // Routes pour les Passeports et Cartes d'identité
+  // Dashboard Passeports - TOUJOURS EN PREMIER
+  Route::get('/passports/dashboard', [PassportController::class, 'dashboard'])->name('passports.dashboard');
+  Route::resource('passports', PassportController::class);
+  Route::get('/passports/type/{type}', [PassportController::class, 'byType'])->name('passports.by-type');
+  
+  // Actions workflow pour les passeports
+  Route::post('/passports/{passport}/submit', [PassportController::class, 'submit'])->name('passports.submit');
+  Route::post('/passports/{passport}/approve', [PassportController::class, 'approve'])->name('passports.approve');
+  Route::post('/passports/{passport}/reject', [PassportController::class, 'reject'])->name('passports.reject');
+  Route::post('/passports/{passport}/print', [PassportController::class, 'markAsPrinted'])->name('passports.print');
+  Route::post('/passports/{passport}/collect', [PassportController::class, 'markAsCollected'])->name('passports.collect');
+  
+  // Routes pour les Certificats Consulaires
+  Route::resource('consular-certificates', ConsularCertificateController::class);
+  Route::get('/consular-certificates/dashboard', [ConsularCertificateController::class, 'dashboard'])->name('consular-certificates.dashboard');
+  Route::get('/consular-certificates/type/{type}', [ConsularCertificateController::class, 'byType'])->name('consular-certificates.by-type');
+  
+  // Actions workflow pour les certificats consulaires
+  Route::post('/consular-certificates/{consularCertificate}/submit', [ConsularCertificateController::class, 'submit'])->name('consular-certificates.submit');
+  Route::post('/consular-certificates/{consularCertificate}/review', [ConsularCertificateController::class, 'review'])->name('consular-certificates.review');
+  Route::post('/consular-certificates/{consularCertificate}/approve', [ConsularCertificateController::class, 'approve'])->name('consular-certificates.approve');
+  Route::post('/consular-certificates/{consularCertificate}/reject', [ConsularCertificateController::class, 'reject'])->name('consular-certificates.reject');
+  Route::post('/consular-certificates/{consularCertificate}/issue', [ConsularCertificateController::class, 'issue'])->name('consular-certificates.issue');
+  Route::post('/consular-certificates/{consularCertificate}/collect', [ConsularCertificateController::class, 'collect'])->name('consular-certificates.collect');
+  
+  // Route principale GED (redirection vers documents)
+  Route::get('/ged', function () {
+      return redirect()->route('documents.index');
+  })->name('ged');
+  
+  // Routes pour la GED (Gestion Électronique de Documents)
+  Route::prefix('documents')->name('documents.')->group(function () {
+    // Dashboard GED - TOUJOURS EN PREMIER
+    Route::get('/dashboard', [DocumentManagementController::class, 'dashboard'])->name('dashboard');
+    // Routes resourceful principales
+    Route::get('/', [DocumentManagementController::class, 'index'])->name('index');
+    Route::get('/create', [DocumentManagementController::class, 'create'])->name('create');
+    Route::post('/', [DocumentManagementController::class, 'store'])->name('store');
+    Route::get('/{document}', [DocumentManagementController::class, 'show'])->name('show');
+    Route::get('/{document}/edit', [DocumentManagementController::class, 'edit'])->name('edit');
+    Route::put('/{document}', [DocumentManagementController::class, 'update'])->name('update');
+    Route::delete('/{document}', [DocumentManagementController::class, 'destroy'])->name('destroy');
+    
+    // Routes de téléchargement et accès aux fichiers
+    Route::get('/{document}/download', [DocumentManagementController::class, 'download'])->name('download');
+    Route::get('/{document}/preview', [DocumentManagementController::class, 'preview'])->name('preview');
+    Route::get('/{document}/thumbnail', [DocumentManagementController::class, 'thumbnail'])->name('thumbnail');
+    
+    // Routes de workflow et approbation
+    Route::post('/{document}/approve', [DocumentManagementController::class, 'approve'])->name('approve');
+    Route::post('/{document}/reject', [DocumentManagementController::class, 'reject'])->name('reject');
+    Route::post('/{document}/publish', [DocumentManagementController::class, 'publish'])->name('publish');
+    Route::post('/{document}/archive', [DocumentManagementController::class, 'archive'])->name('archive');
+    Route::post('/{document}/restore', [DocumentManagementController::class, 'restore'])->name('restore');
+    
+    // Routes de partage et collaboration
+    Route::post('/{document}/share', [DocumentManagementController::class, 'share'])->name('share');
+    Route::post('/{document}/comments', [DocumentManagementController::class, 'addComment'])->name('add-comment');
+    Route::delete('/{document}/comments/{comment}', [DocumentManagementController::class, 'deleteComment'])->name('delete-comment');
+    Route::post('/{document}/version', [DocumentManagementController::class, 'createVersion'])->name('create-version');
+    
+    // Routes de recherche et filtrage
+    Route::get('/search/advanced', [DocumentManagementController::class, 'search'])->name('search');
+    Route::post('/search/quick', [DocumentManagementController::class, 'quickSearch'])->name('quick-search');
+    Route::get('/category/{category}', [DocumentManagementController::class, 'byCategory'])->name('by-category');
+    Route::get('/type/{type}', [DocumentManagementController::class, 'byType'])->name('by-type');
+    Route::get('/status/{status}', [DocumentManagementController::class, 'byStatus'])->name('by-status');
+    Route::get('/classification/{level}', [DocumentManagementController::class, 'byClassification'])->name('by-classification');
+    
+    // Routes d'export et rapports
+    Route::get('/export/excel', [DocumentManagementController::class, 'exportExcel'])->name('export.excel');
+    Route::get('/export/pdf', [DocumentManagementController::class, 'exportPdf'])->name('export.pdf');
+    Route::get('/reports/activity', [DocumentManagementController::class, 'activityReport'])->name('reports.activity');
+    Route::get('/reports/usage', [DocumentManagementController::class, 'usageReport'])->name('reports.usage');
+    
+    // Routes d'administration
+    Route::get('/categories/manage', [DocumentManagementController::class, 'manageCategories'])->name('manage-categories');
+    Route::post('/categories', [DocumentManagementController::class, 'createCategory'])->name('create-category');
+    Route::put('/categories/{category}', [DocumentManagementController::class, 'updateCategory'])->name('update-category');
+    Route::delete('/categories/{category}', [DocumentManagementController::class, 'deleteCategory'])->name('delete-category');
+    
+    // Routes de templates
+    Route::get('/templates', [DocumentManagementController::class, 'templates'])->name('templates');
+    Route::post('/templates', [DocumentManagementController::class, 'createTemplate'])->name('create-template');
+    Route::get('/templates/{template}/use', [DocumentManagementController::class, 'useTemplate'])->name('use-template');
+    
+    // Routes d'analytics et statistiques
+    Route::get('/analytics/overview', [DocumentManagementController::class, 'analyticsOverview'])->name('analytics.overview');
+    Route::get('/analytics/access-logs', [DocumentManagementController::class, 'accessLogs'])->name('analytics.access-logs');
+    Route::get('/analytics/top-documents', [DocumentManagementController::class, 'topDocuments'])->name('analytics.top-documents');
+    Route::get('/analytics/user-activity', [DocumentManagementController::class, 'userActivity'])->name('analytics.user-activity');
+    
+    // Routes d'opérations en lot
+    Route::post('/bulk/delete', [DocumentManagementController::class, 'bulkDelete'])->name('bulk.delete');
+    Route::post('/bulk/archive', [DocumentManagementController::class, 'bulkArchive'])->name('bulk.archive');
+    Route::post('/bulk/move', [DocumentManagementController::class, 'bulkMove'])->name('bulk.move');
+    Route::post('/bulk/tag', [DocumentManagementController::class, 'bulkTag'])->name('bulk.tag');
+    
+    // Routes d'upload avancé
+    Route::post('/upload/chunk', [DocumentManagementController::class, 'uploadChunk'])->name('upload.chunk');
+    Route::post('/upload/complete', [DocumentManagementController::class, 'completeUpload'])->name('upload.complete');
+    Route::post('/upload/cancel', [DocumentManagementController::class, 'cancelUpload'])->name('upload.cancel');
+    
+    // Routes de scan et OCR
+    Route::post('/{document}/ocr', [DocumentManagementController::class, 'performOCR'])->name('ocr');
+    Route::post('/{document}/extract-text', [DocumentManagementController::class, 'extractText'])->name('extract-text');
+    Route::post('/{document}/generate-thumbnail', [DocumentManagementController::class, 'generateThumbnail'])->name('generate-thumbnail');
+    
+    // Routes de notification et alertes
+    Route::get('/expiring', [DocumentManagementController::class, 'expiringDocuments'])->name('expiring');
+    Route::get('/overdue', [DocumentManagementController::class, 'overdueDocuments'])->name('overdue');
+    Route::post('/{document}/remind', [DocumentManagementController::class, 'sendReminder'])->name('send-reminder');
+    
+    // Routes d'audit et logs
+    Route::get('/{document}/audit-trail', [DocumentManagementController::class, 'auditTrail'])->name('audit-trail');
+    Route::get('/{document}/access-history', [DocumentManagementController::class, 'accessHistory'])->name('access-history');
+    Route::get('/{document}/version-history', [DocumentManagementController::class, 'versionHistory'])->name('version-history');
+  });
+
+// Route courte pour visualiser une carte consulaire via QR code
+Route::get('/v/c/{card_number}', [ConsularCardController::class, 'viewByCardNumber'])->name('consular-cards.view-by-number');
+
+// Importer les routes d'impression recto-verso
+require __DIR__ . '/printing-routes.php';
+
+// Importer les routes de production des cartes
+require __DIR__ . '/production-routes.php';
+
+// Importer les routes de digitalisation des actes de naissance
+require __DIR__ . '/birth-records.php';
+
+require __DIR__ . '/auth.php';
+
+// Routes protégées par authentification (contenu déplacé dans le groupe auth principal)
+
+  // Gestion des citoyens
+  Route::middleware('permission:view_citizens')->group(function () {
+    Route::get('/citizens', [CitizenController::class, 'index'])->name('citizens.index');
+    Route::get('/citizens/{citizen}', [CitizenController::class, 'show'])->name('citizens.show');
+  });
+
+  Route::middleware('permission:create_citizens')->group(function () {
+    Route::get('/citizens/create', [CitizenController::class, 'create'])->name('citizens.create');
+    Route::post('/citizens', [CitizenController::class, 'store'])->name('citizens.store');
+  });
+
+  Route::middleware('permission:edit_citizens')->group(function () {
+    Route::get('/citizens/{citizen}/edit', [CitizenController::class, 'edit'])->name('citizens.edit');
+    Route::put('/citizens/{citizen}', [CitizenController::class, 'update'])->name('citizens.update');
+  });
+
+  Route::middleware('permission:delete_citizens')->group(function () {
+    Route::delete('/citizens/{citizen}', [CitizenController::class, 'destroy'])->name('citizens.destroy');
+  });
+
+  // Gestion des cartes consulaires
+  Route::middleware('permission:view_cards')->group(function () {
+    Route::get('/cards', [ConsularCardController::class, 'index'])->name('cards.index');
+    Route::get('/cards/{card}', [ConsularCardController::class, 'show'])->name('cards.show');
+  });
+
+  // Gestion des utilisateurs (admin uniquement)
+  Route::middleware('permission:view_users')->group(function () {
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+  });
+
+  // Paramètres système (admin uniquement)
+  // Route settings déjà définie dans le groupe principal
+
+  // Notification templates
+  Route::resource('notification-templates', NotificationTemplateController::class)->middleware('can:manage_settings');
+  
+  // Routes cartes consulaires
+  Route::post('/consular-cards/{consularCard}/submit', [ConsularCardController::class, 'submit'])->name('consular-cards.submit');
+  Route::post('/consular-cards/{consularCard}/validate', [ConsularCardController::class, 'validateCard'])->name('consular-cards.validate');
+});

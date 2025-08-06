@@ -1,6 +1,6 @@
 @extends('layouts.authLayout')
 
-@section('title', 'SENID - Confirmer le mot de passe')
+@section('title', 'SIGESC - Confirmer le mot de passe')
 
 @section('content')
     <!-- Confirm Password -->

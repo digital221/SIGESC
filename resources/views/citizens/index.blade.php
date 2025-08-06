@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Liste des Citoyens')
+@section('title', 'SIGESC - Liste des Citoyens')
 
 
 

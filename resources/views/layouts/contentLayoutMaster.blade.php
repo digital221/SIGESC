@@ -55,7 +55,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 
-    <!-- CSS responsif optimisé pour SENID -->
+    <!-- CSS responsif optimisé pour SIGESC -->
     <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
 
     <!-- Tabler Icons (pour les boutons d'action) -->

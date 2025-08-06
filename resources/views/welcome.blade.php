@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SENID - Système de gestion des cartes consulaires</title>
+    <title>SIGESC - Système de gestion des cartes consulaires</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -67,7 +67,7 @@
                 <div class="col-lg-6">
                     <div class="mb-4">
                         <h1 class="display-4 fw-bold mb-3 brand-logo">
-                            🇸🇳 SENID
+                            🇸🇳 SIGESC
                         </h1>
                         <div class="senegal-flag mb-4"></div>
                         <h2 class="h3 mb-4">Système de gestion des cartes d'identité consulaires sénégalaises</h2>
@@ -120,7 +120,7 @@
                 <div class="col-lg-12 text-center mb-5">
                     <h2 class="display-5 fw-bold text-dark mb-3">Fonctionnalités principales</h2>
                     <p class="lead text-muted">
-                        SENID offre une suite complète d'outils pour la gestion efficace des cartes consulaires
+                        SIGESC offre une suite complète d'outils pour la gestion efficace des cartes consulaires
                     </p>
                 </div>
             </div>
@@ -265,7 +265,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-6">
-                    <h5 class="brand-logo">🇸🇳 SENID</h5>
+                    <h5 class="brand-logo">🇸🇳 SIGESC</h5>
                     <p class="text-white-50">
                         Système de gestion des cartes d'identité consulaires sénégalaises
                     </p>

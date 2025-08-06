@@ -8,7 +8,7 @@
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'SENID - Connexion')</title>
+    <title>@yield('title', 'SIGESC - Connexion')</title>
 
     <meta name="description" content="Système de gestion des cartes d'identité consulaires sénégalaises" />
 
@@ -75,10 +75,10 @@
                         <div class="app-brand justify-content-center mb-4">
                             <a href="{{ url('/') }}" class="app-brand-link gap-2">
                                 <span class="app-brand-logo demo">
-                                    <img src="{{ asset('assets/img/logosn.png') }}" alt="Logo SENID" width="25"
+                                    <img src="{{ asset('assets/img/logosn.png') }}" alt="Logo SIGESC" width="25"
                                         height="25">
                                 </span>
-                                <span class="app-brand-text demo text-body fw-bolder brand-logo">SENID</span>
+                                <span class="app-brand-text demo text-body fw-bolder brand-logo">SIGESC</span>
                             </a>
                         </div>
 
@@ -97,7 +97,7 @@
     <footer class="text-center py-3">
         <div class="container">
             <div class="text-muted small">
-                © {{ date('Y') }} SENID - Développé par
+                © {{ date('Y') }} SIGESC - Développé par
                 <a href="https://www.digitalfactory.sn" target="_blank" class="text-decoration-none fw-medium">
                     <strong>Digital Factory</strong>
                 </a>

@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Ajouter un Utilisateur')
+@section('title', 'SIGESC - Ajouter un Utilisateur')
 
 @section('content')
     <div class="row">

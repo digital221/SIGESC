@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Paramètres WhatsApp')
+@section('title', 'SIGESC - Paramètres WhatsApp')
 
 @section('content')
     <x-breadcrumb :items="[
@@ -318,7 +318,7 @@
                             <div class="mb-3" id="custom_message_div">
                                 <label for="custom_message" class="form-label">Message personnalisé</label>
                                 <textarea class="form-control" id="custom_message" name="custom_message" rows="3" 
-                                          placeholder="Tapez votre message de test ici...">🇸🇳 *SENID - Test de connexion*
+                                          placeholder="Tapez votre message de test ici...">🇸🇳 *SIGESC - Test de connexion*
 
 ✅ Ce message confirme que votre configuration WhatsApp fonctionne parfaitement !
 
@@ -463,7 +463,7 @@ Consulat du Sénégal - Service Numérique</textarea>
                 
                 if (this.value === 'simple') {
                     customDiv.style.display = 'block';
-                    customTextarea.value = `🇸🇳 *SENID - Test de connexion*
+                    customTextarea.value = `🇸🇳 *SIGESC - Test de connexion*
 
 ✅ Ce message confirme que votre configuration WhatsApp fonctionne parfaitement !
 
@@ -492,7 +492,7 @@ Consulat du Sénégal - Service Numérique`;
                 } else {
                     // Utiliser les templates prédéfinis
                     const templates = {
-                        'card_created': `🇸🇳 *SENID - Consulat du Sénégal*
+                        'card_created': `🇸🇳 *SIGESC - Consulat du Sénégal*
 
 ✅ Votre carte consulaire a été créée avec succès!
 
@@ -501,7 +501,7 @@ Consulat du Sénégal - Service Numérique`;
 • Statut: En attente d'approbation
 
 📍 Vous recevrez une nouvelle notification dès que votre carte sera approuvée.`,
-                        'card_approved': `🇸🇳 *SENID - Consulat du Sénégal*
+                        'card_approved': `🇸🇳 *SIGESC - Consulat du Sénégal*
 
 🎉 Bonne nouvelle! Votre carte consulaire a été approuvée.
 
@@ -511,7 +511,7 @@ Consulat du Sénégal - Service Numérique`;
 • Date d'expiration: ${new Date(Date.now() + 10*365*24*60*60*1000).toLocaleDateString('fr-FR')}
 
 Votre carte est maintenant prête pour l'impression.`,
-                        'card_printed': `🇸🇳 *SENID - Consulat du Sénégal*
+                        'card_printed': `🇸🇳 *SIGESC - Consulat du Sénégal*
 
 🖨️ Votre carte consulaire a été imprimée avec succès!
 
@@ -520,7 +520,7 @@ Votre carte est maintenant prête pour l'impression.`,
 • Statut: Prête pour récupération
 
 📍 Vous pouvez maintenant venir récupérer votre carte au consulat.`,
-                        'card_delivered': `🇸🇳 *SENID - Consulat du Sénégal*
+                        'card_delivered': `🇸🇳 *SIGESC - Consulat du Sénégal*
 
 ✅ Votre carte consulaire vous a été remise avec succès!
 

@@ -16,7 +16,7 @@ return [
     |
     */
 
-  'name' => 'SENID',
+  'name' => 'SIGESC',
 
   /*
     |--------------------------------------------------------------------------
@@ -187,6 +187,7 @@ return [
 
   'aliases' => Facade::defaultAliases()->merge([
     // 'Example' => App\Facades\Example::class,
+    'Helper' => App\Helpers\Helpers::class,
     'Image' => Intervention\Image\Facades\Image::class,
   ])->toArray(),
 

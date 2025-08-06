@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Modifier la Carte')
+@section('title', 'SIGESC - Modifier la Carte')
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />

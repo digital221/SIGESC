@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html class="light-style layout-menu-fixed" data-theme="theme-default" data-assets-path="{{ asset('/assets') . '/' }}"
+<html class="light-style layout-menu-fixed layout-menu-expanded" data-theme="theme-default" data-assets-path="{{ asset('/assets') . '/' }}"
   data-base-url="{{url('/')}}" data-framework="laravel" data-template="vertical-menu-laravel-template-free">
 
 <head>
@@ -8,7 +8,7 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-  <title>@yield('title') | SENID - Système d'Enregistrement National d'Identité Digitale</title>
+  <title>@yield('title') | SIGESC - Système Intégré de Gestion des Services Consulaires</title>
   <meta name="description"
     content="{{ config('variables.templateDescription') ? config('variables.templateDescription') : '' }}" />
   <meta name="keywords" content="{{ config('variables.templateKeyword') ? config('variables.templateKeyword') : '' }}">
@@ -40,68 +40,142 @@
   <!-- Include Scripts -->
   @include('layouts/sections/scripts')
 
+  <!-- Menu Expansion Fix -->
+  <script>
+    // Force menu to be expanded and fix collapsed state issue
+    document.addEventListener('DOMContentLoaded', function() {
+      // Remove any collapsed classes from body and html
+      document.body.classList.remove('layout-menu-collapsed');
+      document.documentElement.classList.remove('layout-menu-collapsed');
+      
+      // Add expanded class to ensure menu is visible
+      document.body.classList.add('layout-menu-expanded');
+      document.documentElement.classList.add('layout-menu-expanded');
+      
+      // Find the layout menu element
+      const layoutMenu = document.getElementById('layout-menu');
+      if (layoutMenu) {
+        layoutMenu.classList.remove('menu-collapsed');
+        layoutMenu.classList.add('menu-expanded');
+      }
+      
+      // Override any localStorage settings that might collapse the menu
+      try {
+        localStorage.removeItem('templateCustomizer-vertical-menu-laravel-template-free--LayoutCollapsed');
+        localStorage.setItem('templateCustomizer-vertical-menu-laravel-template-free--LayoutCollapsed', 'false');
+      } catch (e) {
+        console.log('LocalStorage not available');
+      }
+      
+      // Force menu text to be visible
+      const menuTexts = document.querySelectorAll('.menu-text');
+      menuTexts.forEach(function(text) {
+        text.style.display = 'inline-block';
+        text.style.opacity = '1';
+      });
+      
+      console.log('✅ Menu expansion fix applied');
+    });
+  </script>
+
+  <!-- Menu Dropdown Behavior Fix -->
+  <script>
+    // Force dropdown behavior for menu items with submenus
+    document.addEventListener('DOMContentLoaded', function() {
+      // Find all menu items and check if they have submenus
+      const allMenuItems = document.querySelectorAll('.menu-item');
+      let fixedCount = 0;
+      
+      allMenuItems.forEach(function(menuItem) {
+        const menuSub = menuItem.querySelector('.menu-sub');
+        const menuLink = menuItem.querySelector('.menu-link');
+        
+        // If this menu item has a submenu
+        if (menuSub && menuLink) {
+          // Ensure it has the menu-toggle class
+          if (!menuLink.classList.contains('menu-toggle')) {
+            menuLink.classList.add('menu-toggle');
+          }
+          
+          // Force href to javascript:void(0) for dropdown behavior
+          if (menuLink.href && !menuLink.href.includes('javascript:void(0)')) {
+            menuLink.href = 'javascript:void(0);';
+          }
+          
+          // Remove any existing click listeners and add new one
+          menuLink.removeEventListener('click', handleMenuClick);
+          menuLink.addEventListener('click', handleMenuClick);
+          
+          fixedCount++;
+        }
+      });
+      
+      function handleMenuClick(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const menuItem = e.target.closest('.menu-item');
+        if (!menuItem) return;
+        
+        // Toggle the open class on parent menu item
+        if (menuItem.classList.contains('open')) {
+          menuItem.classList.remove('open');
+        } else {
+          // Close other open menu items (accordion behavior)
+          const openMenuItems = document.querySelectorAll('.menu-item.open');
+          openMenuItems.forEach(function(openItem) {
+            if (openItem !== menuItem && !menuItem.contains(openItem)) {
+              openItem.classList.remove('open');
+            }
+          });
+          
+          // Open this menu item
+          menuItem.classList.add('open');
+        }
+      }
+      
+      console.log('✅ Menu dropdown behavior fix applied to', fixedCount, 'menu items');
+    });
+  </script>
+
   <!-- Global Accessibility Fixes -->
   <script>
     // Fix aria-hidden issues with Bootstrap modals and Select2
     (function () {
-      // Override setAttribute to prevent aria-hidden on visible elements
-      const originalSetAttribute = Element.prototype.setAttribute;
-      Element.prototype.setAttribute = function (name, value) {
-        // Prevent setting aria-hidden="true" on visible modals
-        if (name === 'aria-hidden' && value === 'true') {
-          if (this.classList && this.classList.contains('modal') &&
-            (this.style.display === 'block' || this.classList.contains('show'))) {
-            console.log('🚫 Blocked aria-hidden="true" on visible modal');
-            return;
-          }
-          // Prevent aria-hidden on Select2 containers with focus
-          if (this.classList && this.classList.contains('select2-container') &&
-            this.querySelector(':focus')) {
-            console.log('🚫 Blocked aria-hidden="true" on Select2 with focus');
-            return;
-          }
-        }
-        return originalSetAttribute.call(this, name, value);
-      };
-
-      // Fix Select2 accessibility
-      $(document).on('select2:open', function (e) {
-        // Remove aria-hidden from Select2 dropdown
-        setTimeout(function () {
-          $('.select2-container--open').removeAttr('aria-hidden');
-          $('.select2-dropdown').removeAttr('aria-hidden');
-          $('.select2-search__field').attr('aria-label', 'Rechercher');
-        }, 0);
-      });
-
-      // Fix Bootstrap modal accessibility
-      $(document).on('shown.bs.modal', '.modal', function () {
-        $(this).removeAttr('aria-hidden');
-        // Ensure focus management
-        const focusableElements = $(this).find('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        if (focusableElements.length) {
-          focusableElements.first().focus();
-        }
-      });
-
-      // Periodic check for stubborn cases
-      setInterval(function () {
-        // Check visible modals
-        $('.modal.show, .modal[style*="display: block"]').each(function () {
-          if ($(this).attr('aria-hidden') === 'true') {
-            $(this).removeAttr('aria-hidden');
-            console.log('🔧 Fixed aria-hidden on visible modal');
-          }
+      let isInitialized = false;
+      
+      // Initialize only once when DOM is ready
+      document.addEventListener('DOMContentLoaded', function() {
+        if (isInitialized) return;
+        isInitialized = true;
+        
+        // Fix Select2 accessibility
+        $(document).on('select2:open', function (e) {
+          // Remove aria-hidden from Select2 dropdown
+          setTimeout(function () {
+            $('.select2-container--open').removeAttr('aria-hidden');
+            $('.select2-dropdown').removeAttr('aria-hidden');
+            $('.select2-search__field').attr('aria-label', 'Rechercher');
+          }, 50);
         });
 
-        // Check Select2 with focus
-        $('.select2-container').each(function () {
-          if ($(this).find(':focus').length && $(this).attr('aria-hidden') === 'true') {
-            $(this).removeAttr('aria-hidden');
-            console.log('🔧 Fixed aria-hidden on Select2 with focus');
+        // Fix Bootstrap modal accessibility
+        $(document).on('shown.bs.modal', '.modal', function () {
+          $(this).removeAttr('aria-hidden');
+          // Ensure focus management
+          const focusableElements = $(this).find('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+          if (focusableElements.length) {
+            focusableElements.first().focus();
           }
         });
-      }, 100);
+        
+        // Hide any modal that might be showing on page load
+        $('.modal.show').removeClass('show').hide();
+        $('.modal-backdrop').remove();
+        $('body').removeClass('modal-open');
+        
+        console.log('✅ Accessibility fixes initialized');
+      });
     })();
   </script>
 

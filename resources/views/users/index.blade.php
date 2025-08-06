@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Gestion des Utilisateurs')
+@section('title', 'SIGESC - Gestion des Utilisateurs')
 
 @section('vendor-style')
     <link rel="stylesheet" href="{{asset('assets/vendor/libs/select2/select2.css')}}" />

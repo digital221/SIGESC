@@ -1435,4 +1435,248 @@ class ConsularCardController extends Controller
         }
     }
 
+    /**
+     * Dashboard avancé pour les cartes consulaires
+     */
+    public function dashboard(Request $request)
+    {
+        if ($request->ajax()) {
+            return $this->getDashboardDataJson($request);
+        }
+
+        // Obtenir les données du dashboard
+        $dashboardData = $this->getDashboardDataArray($request);
+        $stats = $dashboardData['stats'];
+        $charts = $dashboardData['charts'];
+        $recentCards = $dashboardData['recentCards'];
+
+        return view('consular-cards.dashboard', compact('stats', 'charts', 'recentCards'));
+    }
+
+    /**
+     * Obtenir les données du dashboard comme tableau (pour les vues)
+     */
+    private function getDashboardDataArray(Request $request)
+    {
+        $query = ConsularCard::query()->with(['citizen']);
+        
+        // Appliquer les filtres
+        $this->applyDashboardFilters($query, $request);
+        
+        // Statistiques
+        $stats = $this->getDashboardStats($query);
+        
+        // Données pour les graphiques
+        $charts = $this->getDashboardChartData($query);
+        
+        // Cartes récentes
+        $recentCards = $this->getRecentCards($query);
+        
+        return [
+            'stats' => $stats,
+            'charts' => $charts,
+            'recentCards' => $recentCards
+        ];
+    }
+
+    /**
+     * Obtenir les données du dashboard comme JSON (pour AJAX)
+     */
+    private function getDashboardDataJson(Request $request)
+    {
+        $data = $this->getDashboardDataArray($request);
+        
+        return response()->json([
+            'stats' => $data['stats'],
+            'chartData' => $data['charts'],
+            'recentCards' => $data['recentCards']
+        ]);
+    }
+
+    /**
+     * Appliquer les filtres du dashboard
+     */
+    private function applyDashboardFilters($query, Request $request)
+    {
+        // Filtre par période
+        if ($request->filled('period')) {
+            $period = $request->period;
+            switch ($period) {
+                case '7d':
+                    $query->where('created_at', '>=', now()->subDays(7));
+                    break;
+                case '30d':
+                    $query->where('created_at', '>=', now()->subDays(30));
+                    break;
+                case '90d':
+                    $query->where('created_at', '>=', now()->subDays(90));
+                    break;
+                case '1y':
+                    $query->where('created_at', '>=', now()->subYear());
+                    break;
+            }
+        }
+        
+        // Filtre par statut
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        
+        // Filtre par type de carte
+        if ($request->filled('card_type')) {
+            $query->where('card_type', $request->card_type);
+        }
+        
+        // Filtre par recherche
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('card_number', 'like', "%{$search}%")
+                  ->orWhereHas('citizen', function($citizenQuery) use ($search) {
+                      $citizenQuery->where('first_name', 'like', "%{$search}%")
+                                   ->orWhere('last_name', 'like', "%{$search}%")
+                                   ->orWhere('citizen_code', 'like', "%{$search}%");
+                  });
+            });
+        }
+    }
+
+    /**
+     * Obtenir les statistiques du dashboard
+     */
+    private function getDashboardStats($query)
+    {
+        $baseQuery = clone $query;
+        
+        return [
+            'total' => $baseQuery->count(),
+            'pending' => (clone $baseQuery)->where('status', 'pending')->count(),
+            'active' => (clone $baseQuery)->where('status', 'active')->count(),
+            'expired' => (clone $baseQuery)->where('valid_until', '<', now())->count(),
+            'thisMonth' => (clone $baseQuery)->whereMonth('created_at', now()->month)
+                                            ->whereYear('created_at', now()->year)
+                                            ->count(),
+            'avgProcessingTime' => $this->getAverageProcessingTime($baseQuery),
+            'revenue' => $this->getTotalRevenue($baseQuery)
+        ];
+    }
+
+    /**
+     * Obtenir les données des graphiques
+     */
+    private function getDashboardChartData($query)
+    {
+        return [
+            'monthlyIssuance' => $this->getMonthlyIssuanceData($query),
+            'statusDistribution' => $this->getStatusDistributionData($query),
+            'typeDistribution' => $this->getTypeDistributionData($query)
+        ];
+    }
+
+    /**
+     * Obtenir les données d'émission mensuelle
+     */
+    private function getMonthlyIssuanceData($query)
+    {
+        $data = (clone $query)
+            ->selectRaw('DATE_FORMAT(created_at, "%Y-%m") as month, COUNT(*) as count')
+            ->where('created_at', '>=', now()->subMonths(12))
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+
+        return [
+            'categories' => $data->pluck('month')->toArray(),
+            'series' => $data->pluck('count')->toArray()
+        ];
+    }
+
+    /**
+     * Obtenir la distribution par statut
+     */
+    private function getStatusDistributionData($query)
+    {
+        $data = (clone $query)
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->get();
+
+        return [
+            'labels' => $data->pluck('status')->toArray(),
+            'series' => $data->pluck('count')->toArray()
+        ];
+    }
+
+    /**
+     * Obtenir la distribution par type
+     */
+    private function getTypeDistributionData($query)
+    {
+        $data = (clone $query)
+            ->selectRaw('card_type, COUNT(*) as count')
+            ->groupBy('card_type')
+            ->get();
+
+        return [
+            'labels' => $data->pluck('card_type')->toArray(),
+            'series' => $data->pluck('count')->toArray()
+        ];
+    }
+
+    /**
+     * Obtenir les cartes récentes
+     */
+    private function getRecentCards($query)
+    {
+        return (clone $query)
+            ->with(['citizen'])
+            ->latest()
+            ->limit(10)
+            ->get()
+            ->map(function($card) {
+                return [
+                    'id' => $card->id,
+                    'card_number' => $card->card_number,
+                    'citizen_name' => $card->citizen->first_name . ' ' . $card->citizen->last_name,
+                    'card_type' => $card->card_type,
+                    'status' => $card->status,
+                    'created_at' => $card->created_at->format('d/m/Y H:i'),
+                    'valid_until' => $card->valid_until ? $card->valid_until->format('d/m/Y') : null
+                ];
+            });
+    }
+
+    /**
+     * Obtenir le temps de traitement moyen
+     */
+    private function getAverageProcessingTime($query)
+    {
+        $cards = (clone $query)
+            ->whereNotNull('approved_at')
+            ->whereNotNull('created_at')
+            ->get(['created_at', 'approved_at']);
+
+        if ($cards->isEmpty()) {
+            return 0;
+        }
+
+        $totalDays = $cards->sum(function($card) {
+            return $card->created_at->diffInDays($card->approved_at);
+        });
+
+        return round($totalDays / $cards->count(), 1);
+    }
+
+    /**
+     * Obtenir le revenu total
+     */
+    private function getTotalRevenue($query)
+    {
+        // Supposons que chaque carte a un coût fixe
+        $cardFee = 25; // 25€ par carte
+        $totalCards = (clone $query)->where('status', '!=', 'draft')->count();
+        
+        return $totalCards * $cardFee;
+    }
+
 }

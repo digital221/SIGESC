@@ -1,7 +1,7 @@
 <?php
 /**
- * SENID - Assistant d'installation
- * Ce script permet l'installation facile de l'application SENID sur un serveur web
+ * SIGESC - Assistant d'installation
+ * Ce script permet l'installation facile de l'application SIGESC sur un serveur web
  */
 
 // Empêcher l'accès direct après l'installation
@@ -194,7 +194,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Mettre à jour le fichier .env avec les informations du consulat
             $envData = [
-                'APP_NAME' => "SENID - {$consulatName}",
+                'APP_NAME' => "SIGESC - {$consulatName}",
                 'APP_URL' => $appUrl,
                 'CONSULAT_NAME' => $consulatName,
                 'CONSULAT_CITY' => $consulatCity,
@@ -241,14 +241,14 @@ $titles = [
     3 => 'Configuration du consulat',
     4 => 'Installation terminée'
 ];
-$title = $titles[$step] ?? 'Installation de SENID';
+$title = $titles[$step] ?? 'Installation de SIGESC';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Installation de SENID</title>
+    <title>Installation de SIGESC</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
@@ -314,7 +314,7 @@ $title = $titles[$step] ?? 'Installation de SENID';
 <body>
     <div class="senid-installer">
         <div class="senid-header">
-            <h1><span class="senid-flag">🇸🇳</span> Installation de SENID</h1>
+            <h1><span class="senid-flag">🇸🇳</span> Installation de SIGESC</h1>
             <p>Système de gestion des cartes d'identité consulaires</p>
         </div>
         
@@ -353,7 +353,7 @@ $title = $titles[$step] ?? 'Installation de SENID';
             <?php if ($success): ?>
                 <div class="alert alert-success">
                     <h4>Installation réussie!</h4>
-                    <p>L'application SENID a été installée avec succès. Vous pouvez maintenant vous connecter.</p>
+                    <p>L'application SIGESC a été installée avec succès. Vous pouvez maintenant vous connecter.</p>
                 </div>
                 
                 <div class="card mb-4">
@@ -375,7 +375,7 @@ $title = $titles[$step] ?? 'Installation de SENID';
                 <?php if (empty($errors)): ?>
                     <div class="alert alert-success">
                         <h4>Tous les prérequis sont satisfaits!</h4>
-                        <p>Votre serveur répond à toutes les exigences pour l'installation de SENID.</p>
+                        <p>Votre serveur répond à toutes les exigences pour l'installation de SIGESC.</p>
                     </div>
                 <?php endif; ?>
                 

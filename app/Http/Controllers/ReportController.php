@@ -30,6 +30,48 @@ class ReportController extends Controller
     }
 
     /**
+     * Dashboard avancé des rapports et analytics
+     */
+    public function dashboard(Request $request)
+    {
+        try {
+            // Statistiques globales avancées
+            $globalStats = $this->getGlobalStats();
+            
+            // Analytics par module
+            $moduleAnalytics = $this->getModuleAnalytics();
+            
+            // Tendances et évolutions
+            $trends = $this->getTrendsData();
+            
+            // Rapports les plus consultés
+            $popularReports = $this->getPopularReports();
+            
+            // Performance des agents
+            $agentPerformance = $this->getAgentPerformance();
+            
+            // Alertes et notifications
+            $alerts = $this->getSystemAlerts();
+            
+            // Données pour graphiques avancés
+            $chartsData = [
+                'monthly_evolution' => $this->getMonthlyEvolution(),
+                'service_distribution' => $this->getServiceDistribution(),
+                'revenue_trends' => $this->getRevenueTrends(),
+                'processing_times' => $this->getProcessingTimes()
+            ];
+
+            return view('reports.dashboard', compact(
+                'globalStats', 'moduleAnalytics', 'trends', 'popularReports',
+                'agentPerformance', 'alerts', 'chartsData'
+            ));
+
+        } catch (Exception $e) {
+            return back()->with('error', 'Erreur lors du chargement du dashboard des rapports.');
+        }
+    }
+
+    /**
      * Display citizens report
      */
     public function citizens(Request $request)

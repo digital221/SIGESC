@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Détails du Citoyen')
+@section('title', 'SIGESC - Détails du Citoyen')
 
 @section('vendor-style')
 @endsection

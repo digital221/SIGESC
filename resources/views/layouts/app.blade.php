@@ -13,7 +13,13 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     <!-- Scripts -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite([
+        'resources/css/app.css',
+        'resources/js/app.js',
+        'resources/js/real-time-notifications.js',
+        'resources/js/global-search.js',
+        'resources/js/search-utilities.js'
+    ])
 </head>
 
 <body class="font-sans antialiased">

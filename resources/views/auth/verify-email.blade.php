@@ -1,6 +1,6 @@
 @extends('layouts.authLayout')
 
-@section('title', 'SENID - Vérification email')
+@section('title', 'SIGESC - Vérification email')
 
 @section('content')
     <!-- Verify Email -->

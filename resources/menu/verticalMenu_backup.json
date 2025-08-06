@@ -1,0 +1,656 @@
+{
+  "menu": [
+    {
+      "url": "/dashboard",
+      "name": "Tableau de bord",
+      "icon": "menu-icon icon-base ri ri-home-smile-line",
+      "slug": "dashboard"
+    },
+    {
+      "menuHeader": "Services Consulaires"
+    },
+    {
+      "name": "Citoyens",
+      "icon": "menu-icon icon-base ri ri-user-line",
+      "slug": "citizens",
+      "submenu": [
+        {
+          "url": "/citizens",
+          "name": "Liste des citoyens",
+          "slug": "citizens.index"
+        },
+        {
+          "url": "/citizens/create",
+          "name": "Nouveau citoyen",
+          "slug": "citizens.create"
+        },
+        {
+          "url": "/citizens/expired-passports",
+          "name": "Passeports expirés",
+          "slug": "citizens.expired-passports"
+        }
+      ]
+    },
+    {
+      "name": "Cartes Consulaires",
+      "icon": "menu-icon icon-base ri ri-bank-card-line",
+      "slug": "consular-cards",
+      "submenu": [
+        {
+          "url": "/consular-cards",
+          "name": "Toutes les cartes",
+          "slug": "consular-cards.index"
+        },
+        {
+          "url": "/consular-cards/dashboard",
+          "name": "Dashboard",
+          "slug": "consular-cards.dashboard"
+        },
+        {
+          "url": "/consular-cards/create",
+          "name": "Nouvelle carte",
+          "slug": "consular-cards.create"
+        },
+        {
+          "url": "/consular-cards/status/pending",
+          "name": "En attente",
+          "slug": "consular-cards.pending",
+          "badge": ["warning", "0"]
+        },
+        {
+          "url": "/card-templates",
+          "name": "Templates de cartes",
+          "slug": "card-templates.index"
+        }
+      ]
+    },
+    {
+      "name": "Passeports & Cartes d'identité",
+      "icon": "menu-icon icon-base ri ri-passport-line",
+      "slug": "passports",
+      "submenu": [
+        {
+          "url": "/passports",
+          "name": "Toutes les demandes",
+          "slug": "passports.index"
+        },
+        {
+          "url": "/passports/create",
+          "name": "Nouvelle demande",
+          "slug": "passports.create"
+        },
+        {
+          "url": "/passports/dashboard",
+          "name": "Dashboard",
+          "slug": "passports.dashboard"
+        },
+        {
+          "url": "/passports/type/passport",
+          "name": "Passeports",
+          "slug": "passports.passport"
+        },
+        {
+          "url": "/passports/type/national_id",
+          "name": "Cartes d'identité",
+          "slug": "passports.national_id"
+        }
+      ]
+    },
+    {
+      "name": "État Civil",
+      "icon": "menu-icon icon-base ri ri-file-text-line",
+      "slug": "civil-status",
+      "submenu": [
+        {
+          "url": "/civil-status/dashboard",
+          "name": "Dashboard",
+          "slug": "civil-status.dashboard"
+        },
+        {
+          "url": "/civil-status/births",
+          "name": "Naissances",
+          "slug": "civil-status.births"
+        },
+        {
+          "url": "/civil-status/marriages",
+          "name": "Mariages",
+          "slug": "civil-status.marriages"
+        },
+        {
+          "url": "/civil-status/deaths",
+          "name": "Décès",
+          "slug": "civil-status.deaths"
+        },
+        {
+          "url": "/civil-status/recognitions",
+          "name": "Reconnaissances",
+          "slug": "civil-status.recognitions"
+        },
+        {
+          "url": "/civil-status/corrections",
+          "name": "Rectifications",
+          "slug": "civil-status.corrections"
+        },
+        {
+          "url": "/civil-status/late-declarations",
+          "name": "Déclarations tardives",
+          "slug": "civil-status.late-declarations"
+        },
+        {
+          "url": "/civil-status/transcriptions",
+          "name": "Transcriptions",
+          "slug": "civil-status.transcriptions"
+        },
+        {
+          "url": "/civil-status/extracts",
+          "name": "Extraits d'actes",
+          "slug": "civil-status.extracts"
+        }
+      ]
+    },
+    {
+      "name": "Visas",
+      "icon": "menu-icon icon-base ri ri-plane-line",
+      "slug": "visas",
+      "submenu": [
+        {
+          "url": "/visas",
+          "name": "Demandes de visa",
+          "slug": "visas.index"
+        },
+        {
+          "url": "/visas/dashboard",
+          "name": "Dashboard",
+          "slug": "visas.dashboard"
+        },
+        {
+          "url": "/visas/create",
+          "name": "Nouvelle demande",
+          "slug": "visas.create"
+        },
+        {
+          "url": "/visas/pending",
+          "name": "En cours de traitement",
+          "slug": "visas.pending",
+          "badge": ["info", "0"]
+        }
+      ]
+    },
+    {
+      "name": "Légalisation / Notariat",
+      "icon": "menu-icon icon-base ri ri-award-line",
+      "slug": "legalization",
+      "submenu": [
+        {
+          "url": "/legalizations",
+          "name": "Demandes de légalisation",
+          "slug": "legalizations.index",
+          "icon": "mdi mdi-file-certificate-outline"
+        },
+        {
+          "url": "/legalizations/dashboard",
+          "name": "Dashboard",
+          "slug": "legalizations.dashboard",
+          "icon": "mdi mdi-chart-box-outline"
+        },
+        {
+          "url": "/legalizations/create",
+          "name": "Nouvelle demande",
+          "slug": "legalizations.create",
+          "icon": "mdi mdi-file-plus-outline"
+        },
+        {
+          "url": "/notarial-acts",
+          "name": "Actes notariés",
+          "slug": "notarial-acts.index",
+          "icon": "mdi mdi-stamp"
+        }
+      ]
+    },
+    {
+      "name": "Certificats Consulaires",
+      "icon": "menu-icon icon-base ri ri-file-shield-line",
+      "slug": "consular-certificates",
+      "submenu": [
+        {
+          "url": "/consular-certificates",
+          "name": "Toutes les demandes",
+          "slug": "consular-certificates.index",
+          "icon": "mdi mdi-file-multiple-outline"
+        },
+        {
+          "url": "/consular-certificates/create",
+          "name": "Nouvelle demande",
+          "slug": "consular-certificates.create",
+          "icon": "mdi mdi-file-plus-outline"
+        },
+        {
+          "url": "/consular-certificates/dashboard",
+          "name": "Dashboard",
+          "slug": "consular-certificates.dashboard",
+          "icon": "mdi mdi-chart-box-outline"
+        },
+        {
+          "url": "/consular-certificates/type/life",
+          "name": "Certificats de vie",
+          "slug": "consular-certificates.life",
+          "icon": "mdi mdi-heart-pulse"
+        },
+        {
+          "url": "/consular-certificates/type/residence",
+          "name": "Certificats de résidence",
+          "slug": "consular-certificates.residence",
+          "icon": "mdi mdi-home-outline"
+        },
+        {
+          "url": "/consular-certificates/type/celibacy",
+          "name": "Certificats de célibat",
+          "slug": "consular-certificates.celibacy",
+          "icon": "mdi mdi-account-outline"
+        },
+        {
+          "url": "/consular-certificates/type/nationality",
+          "name": "Certificats de nationalité",
+          "slug": "consular-certificates.nationality",
+          "icon": "mdi mdi-flag-outline"
+        },
+        {
+          "url": "/consular-certificates/type/custom",
+          "name": "Certificats de coutume",
+          "slug": "consular-certificates.custom",
+          "icon": "mdi mdi-file-document-edit-outline"
+        }
+      ]
+    },
+    {
+      "name": "Élections Consulaires",
+      "icon": "menu-icon icon-base ri ri-government-line",
+      "slug": "elections",
+      "submenu": [
+        {
+          "url": "/elections",
+          "name": "Toutes les élections",
+          "slug": "elections.index",
+          "icon": "mdi mdi-vote"
+        },
+        {
+          "url": "/elections/create",
+          "name": "Nouvelle élection",
+          "slug": "elections.create",
+          "icon": "mdi mdi-plus-circle-outline"
+        },
+        {
+          "url": "/elections/dashboard",
+          "name": "Dashboard Élections",
+          "slug": "elections.dashboard",
+          "icon": "mdi mdi-chart-line"
+        },
+        {
+          "url": "/voters",
+          "name": "Électeurs",
+          "slug": "voters.index",
+          "icon": "mdi mdi-account-group"
+        },
+        {
+          "url": "/voters/create",
+          "name": "Inscrire électeur",
+          "slug": "voters.create",
+          "icon": "mdi mdi-account-plus"
+        },
+        {
+          "url": "/voting-stations",
+          "name": "Bureaux de vote",
+          "slug": "voting_stations.index",
+          "icon": "mdi mdi-office-building"
+        },
+        {
+          "url": "/voting-stations/map/view",
+          "name": "Cartographie",
+          "slug": "voting_stations.map",
+          "icon": "mdi mdi-map-marker-multiple"
+        },
+        {
+          "url": "/candidates",
+          "name": "Candidats",
+          "slug": "candidates.index",
+          "icon": "mdi mdi-account-tie"
+        },
+        {
+          "url": "/results",
+          "name": "Résultats",
+          "slug": "results.index",
+          "icon": "mdi mdi-chart-bar"
+        },
+        {
+          "url": "/incidents",
+          "name": "Incidents",
+          "slug": "incidents.index",
+          "icon": "mdi mdi-alert-circle-outline",
+          "badge": ["warning", "0"]
+        },
+        {
+          "url": "/observers",
+          "name": "Observateurs",
+          "slug": "observers.index",
+          "icon": "mdi mdi-eye-outline"
+        },
+        {
+          "url": "/election-archives",
+          "name": "Archives",
+          "slug": "election_archives.index",
+          "icon": "mdi mdi-archive-outline"
+    },
+    {
+      "url": "/visas/pending",
+      "name": "En cours de traitement",
+      "slug": "visas.pending",
+      "icon": "mdi mdi-clock-outline",
+      "badge": ["info", "0"]
+    }
+  ]
+},
+{
+  "name": "Légalisation / Notariat",
+  "icon": "menu-icon icon-base ri ri-award-line",
+  "slug": "legalization",
+  "submenu": [
+        {
+          "url": "/legalizations",
+          "name": "Demandes de légalisation",
+          "slug": "legalizations.index"
+        },
+        {
+          "url": "/legalizations/dashboard",
+          "name": "Dashboard",
+          "slug": "legalizations.dashboard"
+        },
+        {
+          "url": "/legalizations/create",
+          "name": "Nouvelle demande",
+          "slug": "legalizations.create"
+        },
+        {
+          "url": "/social-affairs/create",
+          "name": "Nouveau cas",
+          "slug": "social-affairs.create",
+          "icon": "mdi mdi-file-plus-outline"
+        },
+        {
+          "url": "/social-affairs/dashboard",
+          "name": "Dashboard",
+          "slug": "social-affairs.dashboard",
+          "icon": "mdi mdi-chart-box-outline"
+        },
+        {
+          "url": "/social-affairs/type/assistance",
+          "name": "Assistance sociale",
+          "slug": "social-affairs.assistance",
+          "icon": "mdi mdi-hand-heart"
+        },
+        {
+          "url": "/social-affairs/type/repatriation",
+          "name": "Rapatriements",
+          "slug": "social-affairs.repatriation",
+          "icon": "mdi mdi-airplane-landing"
+        },
+        {
+          "url": "/social-affairs/type/emergency_aid",
+          "name": "Aide d'urgence",
+          "slug": "social-affairs.emergency",
+          "icon": "mdi mdi-alert-circle"
+        },
+        {
+          "url": "/social-affairs/type/medical_assistance",
+          "name": "Assistance médicale",
+          "slug": "social-affairs.medical",
+          "icon": "mdi mdi-medical-bag"
+        },
+        {
+          "url": "/social-affairs/type/legal_aid",
+          "name": "Aide juridique",
+          "slug": "social-affairs.legal",
+          "icon": "mdi mdi-gavel"
+        }
+      ]
+    },
+    {
+      "name": "Rendez-vous & Accueil",
+      "icon": "menu-icon tf-icons mdi mdi-calendar-clock-outline",
+      "slug": "appointments",
+      "submenu": [
+        {
+          "url": "/appointments",
+          "name": "Tous les rendez-vous",
+          "slug": "appointments.index",
+          "icon": "mdi mdi-calendar-multiple"
+        },
+        {
+          "url": "/appointments/create",
+          "name": "Nouveau rendez-vous",
+          "slug": "appointments.create",
+          "icon": "mdi mdi-calendar-plus"
+        },
+        {
+          "url": "/appointments/dashboard",
+          "name": "Dashboard",
+          "slug": "appointments.dashboard",
+          "icon": "mdi mdi-view-dashboard-outline"
+        },
+        {
+          "url": "/time-slots",
+          "name": "Créneaux horaires",
+          "slug": "time-slots.index",
+          "icon": "mdi mdi-clock-outline"
+        },
+        {
+          "url": "/reception",
+          "name": "Accueil/Réception",
+          "slug": "reception.index",
+          "icon": "mdi mdi-desk"
+        },
+        {
+          "url": "/reception/queue",
+          "name": "File d'attente",
+          "slug": "reception.queue",
+          "icon": "mdi mdi-account-multiple-outline",
+          "badge": ["info", "0"]
+        },
+        {
+          "url": "/reception/scan-qr",
+          "name": "Scan QR Check-in",
+          "slug": "reception.scan-qr",
+          "icon": "mdi mdi-qrcode-scan"
+        }
+      ]
+    },
+    {
+      "name": "GED - Gestion Documentaire",
+      "icon": "menu-icon tf-icons mdi mdi-folder-multiple-outline",
+      "slug": "document-management",
+      "submenu": [
+        {
+          "url": "/document-management",
+          "name": "Tous les documents",
+          "slug": "document-management.index",
+          "icon": "mdi mdi-file-multiple"
+        },
+        {
+          "url": "/document-management/create",
+          "name": "Nouveau document",
+          "slug": "document-management.create",
+          "icon": "mdi mdi-file-plus-outline"
+        },
+        {
+          "url": "/document-management/dashboard",
+          "name": "Dashboard GED",
+          "slug": "document-management.dashboard",
+          "icon": "mdi mdi-chart-box-outline"
+        },
+        {
+          "url": "/document-management/search",
+          "name": "Recherche avancée",
+          "slug": "document-management.search",
+          "icon": "mdi mdi-magnify-plus-outline"
+        },
+        {
+          "url": "/document-management/categories",
+          "name": "Catégories",
+          "slug": "document-management.categories",
+          "icon": "mdi mdi-tag-multiple-outline"
+        },
+        {
+          "url": "/document-management/archives",
+          "name": "Archives",
+          "slug": "document-management.archives",
+          "icon": "mdi mdi-archive-outline"
+        },
+        {
+          "url": "/document-management/shared",
+          "name": "Documents partagés",
+          "slug": "document-management.shared",
+          "icon": "mdi mdi-share-variant-outline"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Rapports & Analytics"
+    },
+    {
+      "name": "Rapports",
+      "icon": "menu-icon tf-icons mdi mdi-chart-line",
+      "slug": "reports",
+      "submenu": [
+        {
+          "url": "/reports",
+          "name": "Tableau de bord",
+          "slug": "reports.index",
+          "icon": "mdi mdi-chart-line"
+        },
+        {
+          "url": "/reports/dashboard",
+          "name": "Dashboard Avancé",
+          "slug": "reports.dashboard",
+          "icon": "mdi mdi-chart-box-outline"
+        },
+        {
+          "url": "/reports/citizens",
+          "name": "Rapport citoyens",
+          "slug": "reports.citizens",
+          "icon": "mdi mdi-account-group"
+        },
+        {
+          "url": "/reports/cards",
+          "name": "Rapport cartes",
+          "slug": "reports.cards",
+          "icon": "mdi mdi-card-multiple"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Communication"
+    },
+    {
+      "name": "Notifications",
+      "icon": "menu-icon tf-icons mdi mdi-bell-outline",
+      "slug": "notifications",
+      "submenu": [
+        {
+          "url": "/notifications",
+          "name": "Toutes les notifications",
+          "slug": "notifications.index",
+          "icon": "mdi mdi-bell-outline",
+          "badge": ["primary", "0"]
+        },
+        {
+          "url": "/notifications/dashboard",
+          "name": "Dashboard",
+          "slug": "notifications.dashboard",
+          "icon": "mdi mdi-chart-box-outline"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Impression"
+    },
+    {
+      "name": "Impression",
+      "icon": "menu-icon tf-icons mdi mdi-printer-outline",
+      "slug": "printing",
+      "submenu": [
+        {
+          "url": "/printing/jobs",
+          "name": "Travaux d'impression",
+          "slug": "printing.jobs",
+          "icon": "mdi mdi-printer-pos"
+        },
+        {
+          "url": "/printing/printers",
+          "name": "Imprimantes",
+          "slug": "printing.printers",
+          "icon": "mdi mdi-printer-settings"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Administration"
+    },
+    {
+      "name": "Utilisateurs",
+      "icon": "menu-icon tf-icons mdi mdi-account-multiple-outline",
+      "slug": "users",
+      "submenu": [
+        {
+          "url": "/users",
+          "name": "Liste des utilisateurs",
+          "slug": "users.index",
+          "icon": "mdi mdi-account-multiple"
+        },
+        {
+          "url": "/users/create",
+          "name": "Nouvel utilisateur",
+          "slug": "users.create",
+          "icon": "mdi mdi-account-plus"
+        }
+      ]
+    },
+    {
+      "url": "/settings",
+      "name": "Paramètres",
+      "icon": "menu-icon tf-icons mdi mdi-cog-outline",
+      "slug": "settings.index"
+    },
+    {
+      "menuHeader": "Mon Compte"
+    },
+    {
+      "name": "Profil",
+      "icon": "menu-icon tf-icons mdi mdi-account-outline",
+      "slug": "profile",
+      "submenu": [
+        {
+          "url": "/profile",
+          "name": "Mon profil",
+          "slug": "profile.edit",
+          "icon": "mdi mdi-account-edit"
+        }
+      ]
+    },
+    {
+      "menuHeader": "Support"
+    },
+    {
+      "url": "https://github.com/senegal-consulat/senid",
+      "icon": "menu-icon tf-icons mdi mdi-lifebuoy",
+      "name": "Support",
+      "slug": "support",
+      "target": "_blank"
+    },
+    {
+      "url": "https://docs.senid.sn",
+      "icon": "menu-icon tf-icons mdi mdi-file-document-multiple-outline",
+      "name": "Documentation",
+      "slug": "documentation",
+      "target": "_blank"
+    }
+  ]
+}

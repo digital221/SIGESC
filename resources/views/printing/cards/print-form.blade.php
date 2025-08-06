@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@section('title', 'SENID - Impression de carte consulaire')
+@section('title', 'SIGESC - Impression de carte consulaire')
 
 @section('content')
 <!-- Inclusion du modal d'instructions d'impression recto-verso -->
