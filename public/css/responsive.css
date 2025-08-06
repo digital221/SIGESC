@@ -1,0 +1,178 @@
+/**
+ * SENID - Styles responsifs optimisés
+ * Ce fichier contient des optimisations CSS pour garantir une expérience utilisateur
+ * cohérente sur tous les appareils, des téléphones mobiles aux grands écrans.
+ */
+
+/* Ajustements globaux pour la responsivité */
+html, body {
+    overflow-x: hidden; /* Évite les scrollbars horizontales indésirables */
+}
+
+/* Optimisations pour les petits écrans (téléphones) */
+@media (max-width: 575.98px) {
+    /* Ajustement des espacements */
+    .container, .container-fluid {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    /* Réduction des tailles de texte sur petit écran */
+    h1, .h1 { font-size: 1.75rem !important; }
+    h2, .h2 { font-size: 1.5rem !important; }
+    h3, .h3 { font-size: 1.25rem !important; }
+
+    /* Ajustement des margins pour les cartes et conteneurs */
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    /* Boutons plus larges sur mobile */
+    .btn {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Adaptation des tableaux pour petits écrans */
+    .table {
+        font-size: 0.85rem;
+    }
+    
+    /* Meilleure gestion de l'espace pour les formulaires */
+    .form-floating {
+        margin-bottom: 1rem;
+    }
+
+    /* Adaptation des menus et navigation */
+    .app-brand {
+        padding-left: 0.75rem;
+    }
+}
+
+/* Optimisations pour tablettes */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    /* Ajustement des espacements pour tablettes */
+    .card {
+        margin-bottom: 1.25rem;
+    }
+}
+
+/* Ajustements pour les messages d'erreur et alertes */
+.alert, .toast {
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+/* Styles spécifiques pour les modals sur mobile */
+@media (max-width: 575.98px) {
+    .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+}
+
+/* Rendons les images responsives par défaut */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Adaptation spécifique pour les formulaires et composants de l'application */
+@media (max-width: 767.98px) {
+    /* Adaptation des grilles pour être empilées sur mobile */
+    .row > [class^="col-sm-"], .row > [class^="col-md-"] {
+        margin-bottom: 1rem;
+    }
+    
+    /* Ajustements pour le composant document-scanner */
+    #camera-video, #scanner-video {
+        max-height: 70vh;
+    }
+    
+    /* Meilleure disposition pour les boutons sur mobile */
+    .btn-group {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -ms-flex-wrap: wrap;
+        -webkit-box-orient: horizontal;
+        -moz-box-orient: horizontal;
+        -webkit-box-direction: normal;
+        -moz-box-direction: normal;
+            flex-wrap: wrap;
+    }
+    
+    /* Adaptation des badges et chips */
+    .badge, .chip {
+        margin-bottom: 0.25rem;
+    }
+    
+    /* Ajustement des modals de caméra pour mobile */
+    #cameraModal .modal-dialog {
+        margin: 0.5rem auto;
+    }
+}
+
+/* Optimisations spécifiques pour l'impression */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+
+/* Améliorations d'accessibilité */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        /* Plus compatible que scroll-behavior */
+        overscroll-behavior: contain !important;
+        -ms-scroll-chaining: none !important;
+    }
+}
+
+/* Optimisations pour la navigation verticale sur mobile */
+@media (max-width: 991.98px) {
+    .layout-menu {
+        width: 100%;
+        max-width: 260px;
+    }
+    
+    .layout-page {
+        padding-top: 0;
+    }
+}
+
+/* Amélioration de l'interface pour les photos prises par caméra */
+.camera-container {
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* Amélioration des formulaires multi-étapes */
+.form-wizard-header {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-wrap: wrap;
+    -webkit-box-orient: horizontal;
+    -moz-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -moz-box-direction: normal;
+    flex-wrap: wrap;
+}
+
+.form-wizard-header .nav-item {
+    margin-bottom: 0.5rem;
+}

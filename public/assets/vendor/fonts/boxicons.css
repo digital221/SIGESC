@@ -1,0 +1,107 @@
+@import url('https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css');
+
+/* Boxicons CSS - Version locale de base */
+.bx {
+  font-family: 'boxicons' !important;
+  font-weight: normal;
+  font-style: normal;
+  font-variant: normal;
+  line-height: 1;
+  display: inline-block;
+  text-transform: none;
+  speak: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tailles d'icônes */
+.bx-xs { font-size: 0.75rem; }
+.bx-sm { font-size: 0.875rem; }
+.bx-md { font-size: 1.125rem; }
+.bx-lg { font-size: 1.25rem; }
+.bx-xl { font-size: 1.5rem; }
+
+/* Icônes couramment utilisées */
+.bx-hide:before { content: '\ea0c'; }
+.bx-show:before { content: '\ea0d'; }
+.bx-chevron-left:before { content: '\ea5c'; }
+.bx-chevron-right:before { content: '\ea5d'; }
+.bx-menu:before { content: '\ea7c'; }
+.bx-user:before { content: '\eabd'; }
+.bx-lock:before { content: '\ea75'; }
+.bx-envelope:before { content: '\ea6a'; }
+.bx-home:before { content: '\ea6f'; }
+.bx-cog:before { content: '\ea60'; }
+.bx-search:before { content: '\ea9b'; }
+.bx-bell:before { content: '\ea53'; }
+.bx-check:before { content: '\ea5a'; }
+.bx-x:before { content: '\eac4'; }
+.bx-plus:before { content: '\ea8a'; }
+.bx-minus:before { content: '\ea7a'; }
+.bx-edit:before { content: '\ea67'; }
+.bx-trash:before { content: '\eab9'; }
+.bx-download:before { content: '\ea65'; }
+.bx-upload:before { content: '\eabc'; }
+.bx-save:before { content: '\ea98'; }
+.bx-print:before { content: '\ea8c'; }
+.bx-copy:before { content: '\ea61'; }
+.bx-share:before { content: '\ea9d'; }
+.bx-heart:before { content: '\ea6e'; }
+.bx-star:before { content: '\eaa4'; }
+.bx-bookmark:before { content: '\ea55'; }
+.bx-calendar:before { content: '\ea57'; }
+.bx-time:before { content: '\eab5'; }
+.bx-map:before { content: '\ea78'; }
+.bx-phone:before { content: '\ea87'; }
+.bx-mail:before { content: '\ea77'; }
+.bx-link:before { content: '\ea73'; }
+.bx-image:before { content: '\ea70'; }
+.bx-video:before { content: '\eabf'; }
+.bx-music:before { content: '\ea7e'; }
+.bx-file:before { content: '\ea6b'; }
+.bx-folder:before { content: '\ea6c'; }
+.bx-archive:before { content: '\ea4f'; }
+.bx-cloud:before { content: '\ea5e'; }
+.bx-wifi:before { content: '\eac2'; }
+.bx-signal:before { content: '\ea9f'; }
+.bx-battery:before { content: '\ea52'; }
+.bx-power:before { content: '\ea8b'; }
+.bx-refresh:before { content: '\ea94'; }
+.bx-sync:before { content: '\eaa8'; }
+.bx-loader:before { content: '\ea74'; }
+.bx-error:before { content: '\ea69'; }
+.bx-warning:before { content: '\eac1'; }
+.bx-info:before { content: '\ea71'; }
+.bx-question:before { content: '\ea91'; }
+.bx-help:before { content: '\ea6d'; }
+.bx-support:before { content: '\eaa7'; }
+.bx-shield:before { content: '\ea9e'; }
+.bx-key:before { content: '\ea72'; }
+.bx-fingerprint:before { content: '\ea6b'; }
+
+/* Transformations */
+.scaleX-n1-rtl {
+  transform: scaleX(-1);
+}
+
+/* Animations */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.bx-spin {
+  animation: spin 2s linear infinite;
+}
+
+.bx-tada {
+  animation: tada 1s ease-in-out;
+}
+
+@keyframes tada {
+  0% { transform: scale(1); }
+  10%, 20% { transform: scale(0.9) rotate(-3deg); }
+  30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+  40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0); }
+}

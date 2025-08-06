@@ -1,0 +1,57 @@
+/* Bootstrap MaxLength CSS - Minimal Implementation */
+.bootstrap-maxlength {
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+}
+
+.label {
+    display: inline;
+    padding: 0.25em 0.6em;
+    font-size: 75%;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+}
+
+.label-success {
+    background-color: #28a745;
+}
+
+.label-important,
+.label-danger {
+    background-color: #dc3545;
+}
+
+.label-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.label-info {
+    background-color: #17a2b8;
+}
+
+.label-primary {
+    background-color: #007bff;
+}
+
+.label-secondary {
+    background-color: #6c757d;
+}
+
+.form-control + .bootstrap-maxlength {
+    margin-top: 5px;
+}
+
+.input-group .bootstrap-maxlength {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 2px;
+    z-index: 10;
+}

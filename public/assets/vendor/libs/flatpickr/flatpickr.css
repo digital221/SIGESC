@@ -1,0 +1,125 @@
+/* Flatpickr CSS - Minimal Implementation */
+.flatpickr-calendar {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 300px;
+    opacity: 0;
+    padding: 0;
+    pointer-events: none;
+    position: absolute;
+    text-align: center;
+    top: 100%;
+    touch-action: manipulation;
+    visibility: hidden;
+    width: 300px;
+    z-index: 99999;
+}
+
+.flatpickr-calendar.open {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+}
+
+.flatpickr-months {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #ddd;
+}
+
+.flatpickr-current-month {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+.flatpickr-prev-month,
+.flatpickr-next-month {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 5px;
+    color: #666;
+}
+
+.flatpickr-prev-month:hover,
+.flatpickr-next-month:hover {
+    color: #007bff;
+}
+
+.flatpickr-weekdays {
+    display: flex;
+    background: #f1f3f4;
+    border-bottom: 1px solid #ddd;
+}
+
+.flatpickr-weekday {
+    flex: 1;
+    padding: 8px;
+    font-weight: 600;
+    color: #666;
+    font-size: 12px;
+}
+
+.flatpickr-days {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 5px;
+}
+
+.flatpickr-day {
+    flex: 0 0 14.28%;
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: #333;
+    font-size: 13px;
+}
+
+.flatpickr-day:hover {
+    background: #e9ecef;
+    border-radius: 3px;
+}
+
+.flatpickr-day.selected {
+    background: #007bff;
+    color: white;
+    border-radius: 3px;
+}
+
+.flatpickr-day.today {
+    background: #28a745;
+    color: white;
+    border-radius: 3px;
+}
+
+.flatpickr-day.disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.flatpickr-input {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.flatpickr-input:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
