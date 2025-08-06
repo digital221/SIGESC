@@ -66,3 +66,11 @@ yarn.lock
 
 # Build Assets
 /public/assets/build/*
+
+# Large files and builds
+development/builds/codecanyon/
+development/builds/codecanyon-package/
+*.zip
+storage/logs/*.log
+vendor/laravel/pint/builds/
+
