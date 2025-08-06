@@ -31,8 +31,8 @@ Thumbs.db
 
 # Development Tools
 /dev-tools/
-/scripts/maintenance/
-/scripts/backup/
+/temp-cleanup/
+/releases/
 
 # Logs
 *.log
@@ -71,6 +71,3 @@ yarn.lock
 # Testing
 /coverage/
 /.phpunit.cache
-
-# CodeCanyon Package
-/codecanyon-package/
