@@ -1,0 +1,73 @@
+# Laravel
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+
+# IDE
+/.idea
+/.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Development Tools (optionnel - décommenter si vous ne voulez pas versionner)
+# /dev-tools/
+# /scripts/maintenance/
+# /scripts/backup/
+
+# Logs
+*.log
+/storage/logs/*.log
+
+# Cache
+/bootstrap/cache/*.php
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+
+# Uploads
+/storage/app/public/uploads/*
+/public/uploads/*
+
+# Build assets
+/public/build/*
+/public/assets/build/*
+
+# Backup files
+*.backup
+*.bak
+*.tmp
+
+# Database
+*.sqlite
+*.db
+
+# Composer
+composer.phar
+
+# NPM
+package-lock.json
+yarn.lock
+
+# Testing
+/coverage/
+/.phpunit.cache
